@@ -1,212 +1,124 @@
-option:
-  $import: ./option.vibra
-result:
-  $import: ./result.vibra
-text-error:
-  $enum:
-    empty-pattern: $void
-    limit-exceeded: $void
-scalar-len:
-  $function:
-    value: $str
-  return: $uint64
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_scalar_len
-      args:
-      - $args.value
-byte-len:
-  $function:
-    value: $str
-  return: $uint64
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_byte_len
-      args:
-      - $args.value
-is-empty:
-  $function:
-    value: $str
-  return: $bool
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_is_empty
-      args:
-      - $args.value
-contains:
-  $function:
-    value: $str
-  args:
-    needle: $str
-  return: $bool
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_contains
-      args:
-      - $args.value
-      - $args.needle
-starts-with:
-  $function:
-    value: $str
-  args:
-    prefix: $str
-  return: $bool
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_starts_with
-      args:
-      - $args.value
-      - $args.prefix
-ends-with:
-  $function:
-    value: $str
-  args:
-    suffix: $str
-  return: $bool
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_ends_with
-      args:
-      - $args.value
-      - $args.suffix
-find:
-  $function:
-    value: $str
-  args:
-    needle: $str
-  return:
-    $option.option:
-      t: $uint64
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_find
-      args:
-      - $args.value
-      - $args.needle
-scalar-at:
-  $function:
-    value: $str
-  args:
-    index: $uint64
-  return:
-    $option.option:
-      t: $str
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_scalar_at
-      args:
-      - $args.value
-      - $args.index
-split:
-  $function:
-    value: $str
-  args:
-    separator: $str
-  return:
-    $result.result:
-      t:
-        $array: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_split
-      args:
-      - $args.value
-      - $args.separator
-trim:
-  $function:
-    value: $str
-  return:
-    $result.result:
-      t: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_trim
-      args:
-      - $args.value
-replace:
-  $function:
-    value: $str
-  args:
-    from: $str
-    to: $str
-  return:
-    $result.result:
-      t: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_replace
-      args:
-      - $args.value
-      - $args.from
-      - $args.to
-join:
-  $function:
-    values:
-      $array: $str
-  args:
-    separator: $str
-  return:
-    $result.result:
-      t: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_join
-      args:
-      - $args.values
-      - $args.separator
-lowercase:
-  $function:
-    value: $str
-  return:
-    $result.result:
-      t: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_lowercase
-      args:
-      - $args.value
-uppercase:
-  $function:
-    value: $str
-  return:
-    $result.result:
-      t: $str
-      e: $text-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: str_uppercase
-      args:
-      - $args.value
+(import option "./option.vibra")
+(import result "./result.vibra")
+(def text-error (enum (empty-pattern void) (limit-exceeded void)))
+(fn
+  scalar-len
+  ((value str))
+  uint64
+  (do (wasm import: (import "vibra_v1" "str_scalar_len") args: ((arg value))))
+)
+(fn
+  byte-len
+  ((value str))
+  uint64
+  (do (wasm import: (import "vibra_v1" "str_byte_len") args: ((arg value))))
+)
+(fn
+  is-empty
+  ((value str))
+  bool
+  (do (wasm import: (import "vibra_v1" "str_is_empty") args: ((arg value))))
+)
+(fn
+  contains
+  ((value str) (needle str))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_contains")
+      args: ((arg value) (arg needle))
+    )
+  )
+)
+(fn
+  starts-with
+  ((value str) (prefix str))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_starts_with")
+      args: ((arg value) (arg prefix))
+    )
+  )
+)
+(fn
+  ends-with
+  ((value str) (suffix str))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_ends_with")
+      args: ((arg value) (arg suffix))
+    )
+  )
+)
+(fn
+  find
+  ((value str) (needle str))
+  (option.option uint64)
+  (do
+    (wasm import: (import "vibra_v1" "str_find") args: ((arg value) (arg needle)))
+  )
+)
+(fn
+  scalar-at
+  ((value str) (index uint64))
+  (option.option str)
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_scalar_at")
+      args: ((arg value) (arg index))
+    )
+  )
+)
+(fn
+  split
+  ((value str) (separator str))
+  (result.result (array str) text-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_split")
+      args: ((arg value) (arg separator))
+    )
+  )
+)
+(fn
+  trim
+  ((value str))
+  (result.result str text-error)
+  (do (wasm import: (import "vibra_v1" "str_trim") args: ((arg value))))
+)
+(fn
+  replace
+  ((value str) (from str) (to str))
+  (result.result str text-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_replace")
+      args: ((arg value) (arg from) (arg to))
+    )
+  )
+)
+(fn
+  join
+  ((values (array str)) (separator str))
+  (result.result str text-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "str_join")
+      args: ((arg values) (arg separator))
+    )
+  )
+)
+(fn
+  lowercase
+  ((value str))
+  (result.result str text-error)
+  (do (wasm import: (import "vibra_v1" "str_lowercase") args: ((arg value))))
+)
+(fn
+  uppercase
+  ((value str))
+  (result.result str text-error)
+  (do (wasm import: (import "vibra_v1" "str_uppercase") args: ((arg value))))
+)

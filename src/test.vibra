@@ -1,78 +1,56 @@
-assert:
-  $function:
-    input: $bool
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: assert
-      args:
-      - $args.input
-fail:
-  $function:
-    input: $str
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: fail
-      args:
-      - $args.input
-assert-eq-bool:
-  $function:
-    actual: $bool
-  args:
-    expected: $bool
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: assert-eq-bool
-      args:
-      - $args.actual
-      - $args.expected
-assert-eq-int:
-  $function:
-    actual: $int64
-  args:
-    expected: $int64
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: assert-eq-int
-      args:
-      - $args.actual
-      - $args.expected
-assert-eq-float:
-  $function:
-    actual: $float64
-  args:
-    expected: $float64
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: assert-eq-float
-      args:
-      - $args.actual
-      - $args.expected
-assert-eq-str:
-  $function:
-    actual: $str
-  args:
-    expected: $str
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_test
-        name: assert-eq-str
-      args:
-      - $args.actual
-      - $args.expected
+(fn
+  assert
+  ((input bool))
+  void
+  (do (wasm import: (import "vibra_test" "assert") args: ((arg input))))
+)
+(fn
+  fail
+  ((input str))
+  void
+  (do (wasm import: (import "vibra_test" "fail") args: ((arg input))))
+)
+(fn
+  assert-eq-bool
+  ((actual bool) (expected bool))
+  void
+  (do
+    (wasm
+      import: (import "vibra_test" "assert-eq-bool")
+      args: ((arg actual) (arg expected))
+    )
+  )
+)
+(fn
+  assert-eq-int
+  ((actual int64) (expected int64))
+  void
+  (do
+    (wasm
+      import: (import "vibra_test" "assert-eq-int")
+      args: ((arg actual) (arg expected))
+    )
+  )
+)
+(fn
+  assert-eq-float
+  ((actual float64) (expected float64))
+  void
+  (do
+    (wasm
+      import: (import "vibra_test" "assert-eq-float")
+      args: ((arg actual) (arg expected))
+    )
+  )
+)
+(fn
+  assert-eq-str
+  ((actual str) (expected str))
+  void
+  (do
+    (wasm
+      import: (import "vibra_test" "assert-eq-str")
+      args: ((arg actual) (arg expected))
+    )
+  )
+)

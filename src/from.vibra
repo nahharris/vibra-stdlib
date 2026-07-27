@@ -1,8 +1,1 @@
-from:
-  $interface:
-    from:
-      $fn-type:
-        args: $t
-        return: $self
-  =where:
-    t: []
+(def from (interface (from (fn-type (t) self))) where: ((t)))

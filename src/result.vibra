@@ -1,240 +1,110 @@
-option:
-  $import: ./option.vibra
-result:
-  $enum:
-    err: $e
-    ok: $t
-  =where:
-    t: []
-    e: []
-from-ok:
-  $function:
-    input: $t
-  return:
-    $result:
-      t: $t
-      e: $e
-  =where:
-    t: []
-    e: []
-  do:
-  - $return:
-      $result.ok: $args.input
-from-err:
-  $function:
-    input: $e
-  return:
-    $result:
-      t: $t
-      e: $e
-  =where:
-    t: []
-    e: []
-  do:
-  - $return:
-      $result.err: $args.input
-is-ok:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  return: $bool
-  =where:
-    t: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: ignored-value
-      do:
-      - $return: true
-    - case:
-        $result.err:
-          $bind: ignored-error
-      do:
-      - $return: false
-is-err:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  return: $bool
-  =where:
-    t: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: ignored-value
-      do:
-      - $return: false
-    - case:
-        $result.err:
-          $bind: ignored-error
-      do:
-      - $return: true
-unwrap-or:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  args:
-    default: $t
-  return: $t
-  =where:
-    t: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: value
-      do:
-      - $return: $value
-    - case:
-        $result.err:
-          $bind: ignored-error
-      do:
-      - $return: $args.default
-into-ok-option:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  return:
-    $option.option:
-      t: $t
-  =where:
-    t: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: value
-      do:
-      - $return:
-          $option.from-value:
-            t: $t
-            input: $value
-    - case:
-        $result.err:
-          $bind: ignored-error
-      do:
-      - $return:
-          $option.empty:
-            t: $t
-            ignored: false
-into-err-option:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  return:
-    $option.option:
-      t: $e
-  =where:
-    t: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: ignored-value
-      do:
-      - $return:
-          $option.empty:
-            t: $e
-            ignored: false
-    - case:
-        $result.err:
-          $bind: error
-      do:
-      - $return:
-          $option.from-value:
-            t: $e
-            input: $error
-and:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  args:
-    next:
-      $result:
-        t: $u
-        e: $e
-  return:
-    $result:
-      t: $u
-      e: $e
-  =where:
-    t: []
-    u: []
-    e: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: ignored-value
-      do:
-      - $return: $args.next
-    - case:
-        $result.err:
-          $bind: error
-      do:
-      - $return:
-          $result.from-err:
-            t: $u
-            e: $e
-            input: $error
-or:
-  $function:
-    input:
-      $result:
-        t: $t
-        e: $e
-  args:
-    fallback:
-      $result:
-        t: $t
-        e: $f
-  return:
-    $result:
-      t: $t
-      e: $f
-  =where:
-    t: []
-    e: []
-    f: []
-  do:
-  - $match: $args.input
-    when:
-    - case:
-        $result.ok:
-          $bind: value
-      do:
-      - $return:
-          $result.from-ok:
-            t: $t
-            e: $f
-            input: $value
-    - case:
-        $result.err:
-          $bind: ignored-error
-      do:
-      - $return: $args.fallback
+(import option "./option.vibra")
+(def result (enum (err e) (ok t)) where: ((t) (e)))
+(fn
+  from-ok
+  ((input t))
+  (result t e)
+  (do (return (result.ok input)))
+  where: ((t) (e))
+)
+(fn
+  from-err
+  ((input e))
+  (result t e)
+  (do (return (result.err input)))
+  where: ((t) (e))
+)
+(fn
+  is-ok
+  ((input (result t e)))
+  bool
+  (do
+    (match
+      input
+      (case (result.ok (bind ignored-value)) (do (return true)))
+      (case (result.err (bind ignored-error)) (do (return false)))
+    )
+  )
+  where: ((t) (e))
+)
+(fn
+  is-err
+  ((input (result t e)))
+  bool
+  (do
+    (match
+      input
+      (case (result.ok (bind ignored-value)) (do (return false)))
+      (case (result.err (bind ignored-error)) (do (return true)))
+    )
+  )
+  where: ((t) (e))
+)
+(fn
+  unwrap-or
+  ((input (result t e)) (default t))
+  t
+  (do
+    (match
+      input
+      (case (result.ok (bind value)) (do (return value)))
+      (case (result.err (bind ignored-error)) (do (return default)))
+    )
+  )
+  where: ((t) (e))
+)
+(fn
+  into-ok-option
+  ((input (result t e)))
+  (option.option t)
+  (do
+    (match
+      input
+      (case (result.ok (bind value)) (do (return (option.from-value t value))))
+      (case
+        (result.err (bind ignored-error))
+        (do (return (option.empty t false)))
+      )
+    )
+  )
+  where: ((t) (e))
+)
+(fn
+  into-err-option
+  ((input (result t e)))
+  (option.option e)
+  (do
+    (match
+      input
+      (case (result.ok (bind ignored-value)) (do (return (option.empty e false))))
+      (case (result.err (bind error)) (do (return (option.from-value e error))))
+    )
+  )
+  where: ((t) (e))
+)
+(fn
+  and
+  ((input (result t e)) (next (result u e)))
+  (result u e)
+  (do
+    (match
+      input
+      (case (result.ok (bind ignored-value)) (do (return next)))
+      (case (result.err (bind error)) (do (return (result.from-err u e error))))
+    )
+  )
+  where: ((t) (u) (e))
+)
+(fn
+  or
+  ((input (result t e)) (fallback (result t f)))
+  (result t f)
+  (do
+    (match
+      input
+      (case (result.ok (bind value)) (do (return (result.from-ok t f value))))
+      (case (result.err (bind ignored-error)) (do (return fallback)))
+    )
+  )
+  where: ((t) (e) (f))
+)

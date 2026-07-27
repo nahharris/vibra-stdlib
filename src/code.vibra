@@ -1,10 +1,5 @@
-expr-syntax:
-  $newtype: $str
-statement-syntax:
-  $newtype: $str
-type-syntax:
-  $newtype: $str
-definition-syntax:
-  $newtype: $str
-module-syntax:
-  $newtype: $str
+(def expr-syntax (newtype str))
+(def statement-syntax (newtype str))
+(def type-syntax (newtype str))
+(def definition-syntax (newtype str))
+(def module-syntax (newtype str))

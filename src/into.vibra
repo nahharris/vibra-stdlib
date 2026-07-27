@@ -1,10 +1,1 @@
-into:
-  $interface:
-    into:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return: $t
-  =where:
-    t: []
+(def into (interface (into (fn-type (self) t))) where: ((t)))

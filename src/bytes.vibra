@@ -1,123 +1,86 @@
-option:
-  $import: ./option.vibra
-result:
-  $import: ./result.vibra
-bytes-error:
-  $enum:
-    invalid-byte: $void
-    invalid-utf8: $void
-    limit-exceeded: $void
-bytes:
-  $newtype:
-    $array: $uint8
-  =defs:
-    len:
-      $function: $self
-      return: $uint64
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_len
-          args:
-          - $args.self
-    slice:
-      $function: $self
-      args:
-        start: $uint64
-        end: $uint64
-      return: $self
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_slice
-          args:
-          - $args.self
-          - $args.start
-          - $args.end
-    from-str:
-      $function:
-        input: $str
-      return: $self
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_from_str
-          args:
-          - $args.input
-    decode-utf8:
-      $function: $self
-      return:
-        $result.result:
-          t: $str
-          e: $bytes-error
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_decode_utf8
-          args:
-          - $args.self
-    get:
-      $function: $self
-      args:
-        index: $uint64
-      return:
-        $option.option:
-          t: $uint8
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_get
-          args:
-          - $args.self
-          - $args.index
-    concat:
-      $function: $self
-      args:
-        other: $self
-      return:
-        $result.result:
-          t: $self
-          e: $bytes-error
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_concat
-          args:
-          - $args.self
-          - $args.other
-    find:
-      $function: $self
-      args:
-        needle: $self
-      return:
-        $option.option:
-          t: $uint64
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_find
-          args:
-          - $args.self
-          - $args.needle
-    from-array:
-      $function:
-        values:
-          $array: $uint8
-      return:
-        $result.result:
-          t: $self
-          e: $bytes-error
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: bytes_from_array
-          args:
-          - $args.values
+(import option "./option.vibra")
+(import result "./result.vibra")
+(def
+  bytes-error
+  (enum (invalid-byte void) (invalid-utf8 void) (limit-exceeded void))
+)
+(def
+  bytes
+  (newtype (array uint8))
+  defs: (
+    (fn
+      len
+      ((self self))
+      uint64
+      (do (wasm import: (import "vibra_v1" "bytes_len") args: ((arg self))))
+    )
+    (fn
+      slice
+      ((self self) (start uint64) (end uint64))
+      self
+      (do
+        (wasm
+          import: (import "vibra_v1" "bytes_slice")
+          args: ((arg self) (arg start) (arg end))
+        )
+      )
+    )
+    (fn
+      from-str
+      ((input str))
+      self
+      (do
+        (wasm import: (import "vibra_v1" "bytes_from_str") args: ((arg input)))
+      )
+    )
+    (fn
+      decode-utf8
+      ((self self))
+      (result.result str bytes-error)
+      (do
+        (wasm import: (import "vibra_v1" "bytes_decode_utf8") args: ((arg self)))
+      )
+    )
+    (fn
+      get
+      ((self self) (index uint64))
+      (option.option uint8)
+      (do
+        (wasm
+          import: (import "vibra_v1" "bytes_get")
+          args: ((arg self) (arg index))
+        )
+      )
+    )
+    (fn
+      concat
+      ((self self) (other self))
+      (result.result self bytes-error)
+      (do
+        (wasm
+          import: (import "vibra_v1" "bytes_concat")
+          args: ((arg self) (arg other))
+        )
+      )
+    )
+    (fn
+      find
+      ((self self) (needle self))
+      (option.option uint64)
+      (do
+        (wasm
+          import: (import "vibra_v1" "bytes_find")
+          args: ((arg self) (arg needle))
+        )
+      )
+    )
+    (fn
+      from-array
+      ((values (array uint8)))
+      (result.result self bytes-error)
+      (do
+        (wasm import: (import "vibra_v1" "bytes_from_array") args: ((arg values)))
+      )
+    )
+  )
+)

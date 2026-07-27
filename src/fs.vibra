@@ -1,1030 +1,790 @@
-bytes-lib:
-  $import: ./bytes.vibra
-result:
-  $import: ./result.vibra
-option:
-  $import: ./option.vibra
-error-lib:
-  $import: ./error.vibra
-error:
-  $import: ./error.vibra
-path:
-  $newtype: $str
-  =defs:
-    new:
-      $function:
-        input: $str
-      return: $self
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_new
-          args:
-          - $args.input
-    join:
-      $function: $self
-      args:
-        segment: $str
-      return: $self
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_join
-          args:
-          - $args.self
-          - $args.segment
-    parent:
-      $function: $self
-      return:
-        $option.option:
-          t: $self
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_parent
-          args:
-          - $args.self
-    extension:
-      $function: $self
-      return:
-        $option.option:
-          t: $str
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_extension
-          args:
-          - $args.self
-    file-name:
-      $function: $self
-      return:
-        $option.option:
-          t: $str
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_file_name
-          args:
-          - $args.self
-    components:
-      $function: $self
-      return:
-        $result.result:
-          t:
-            $array: $str
-          e: $fs-error
-      do:
-      - $wasm:
-          import:
-            module: vibra_v1
-            name: path_components
-          args:
-          - $args.self
-fs-error:
-  $enum:
-    not-found: $void
-    permission-denied: $void
-    already-exists: $void
-    is-dir: $void
-    not-dir: $void
-    invalid-path: $void
-    invalid-handle: $void
-    resource-closed: $void
-    too-many-open-files: $void
-    io: $str
-    limit-exceeded: $void
-  =impl:
-    $error.error:
-      kind:
-        $function: $self
-        return: $error-lib.error-kind
-        do:
-        - $match: $args.self
-          when:
-          - case:
-              $fs-error.not-found: null
-            do:
-            - $return:
-                $error-lib.error-kind.not-found: null
-          - case:
-              $fs-error.permission-denied: null
-            do:
-            - $return:
-                $error-lib.error-kind.permission-denied: null
-          - case:
-              $fs-error.already-exists: null
-            do:
-            - $return:
-                $error-lib.error-kind.already-exists: null
-          - case:
-              $fs-error.invalid-path: null
-            do:
-            - $return:
-                $error-lib.error-kind.invalid-input: null
-          - case:
-              $fs-error.resource-closed: null
-            do:
-            - $return:
-                $error-lib.error-kind.resource-closed: null
-          - case:
-              $fs-error.too-many-open-files: null
-            do:
-            - $return:
-                $error-lib.error-kind.resource-exhausted: null
-          - case:
-              $fs-error.limit-exceeded: null
-            do:
-            - $return:
-                $error-lib.error-kind.resource-exhausted: null
-          - case:
-              $wildcard: null
-            do:
-            - $return:
-                $error-lib.error-kind.io: null
-      display:
-        $function: $self
-        return: $str
-        do:
-        - $match: $args.self
-          when:
-          - case:
-              $fs-error.io:
-                $bind: message
-            do:
-            - $return: $message
-          - case:
-              $wildcard: null
-            do:
-            - $return: filesystem operation failed
-      context:
-        $function: $self
-        return:
-          $option.option:
-            t: $error-lib.context
-        do:
-        - $return:
-            $option.option.some:
-              $error-lib.make-context:
-                kind:
-                  $error-lib.error-kind.other: null
-                operation: filesystem
-                message: filesystem operation failed
-                source:
-                  $error-lib.no-source: null
-error-kind:
-  $function:
-    input: $fs-error
-  return: $error-lib.error-kind
-  do:
-  - $return:
-      $error.error.kind: $args.input
-read-capability:
-  $capability.fs-read: null
-write-capability:
-  $capability.fs-write: null
-directory-entry:
-  $record:
-    path: $path
-    name: $str
-    is-dir: $bool
-    size: $uint64
-readable:
-  $interface:
-    read-string:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-    read-bytes:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-    read-bytes-up-to:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            limit: $uint64
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-    read-line:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-writable:
-  $interface:
-    write-string:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-    write-bytes:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-    write-bytes-some:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $uint64
-            e: $fs-error
-    flush:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-appendable:
-  $interface:
-    append-string:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-    append-bytes:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-            b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-closeable:
-  $interface:
-    close:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-read-file:
-  $handle.read: null
-  =impl:
-    $readable:
-      read-string:
-        $function: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read
-            args:
-            - $args.self
-      read-bytes:
-        $function: $self
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_bytes
-            args:
-            - $args.self
-      read-bytes-up-to:
-        $function: $self
-        args:
-          limit: $uint64
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_bytes_up_to
-            args:
-            - $args.self
-            - $args.limit
-      read-line:
-        $function: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_line
-            args:
-            - $args.self
-    $closeable:
-      close:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_close
-            args:
-            - $args.self
-write-file:
-  $handle.write: null
-  =impl:
-    $writable:
-      write-string:
-        $function: $self
-        args:
-          s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write
-            args:
-            - $args.self
-            - $args.s
-      write-bytes:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes
-            args:
-            - $args.self
-            - $args.b
-      write-bytes-some:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $uint64
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes_some
-            args:
-            - $args.self
-            - $args.b
-      flush:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_sync
-            args:
-            - $args.self
-    $closeable:
-      close:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_close
-            args:
-            - $args.self
-append-file:
-  $handle.write: null
-  =impl:
-    $writable:
-      write-string:
-        $function: $self
-        args:
-          s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write
-            args:
-            - $args.self
-            - $args.s
-      write-bytes:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes
-            args:
-            - $args.self
-            - $args.b
-      write-bytes-some:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $uint64
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes_some
-            args:
-            - $args.self
-            - $args.b
-      flush:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_sync
-            args:
-            - $args.self
-    $appendable:
-      append-string:
-        $function: $self
-        args:
-          s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write
-            args:
-            - $args.self
-            - $args.s
-      append-bytes:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes
-            args:
-            - $args.self
-            - $args.b
-    $closeable:
-      close:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_close
-            args:
-            - $args.self
-read-write-file:
-  $handle.read-write: null
-  =impl:
-    $readable:
-      read-string:
-        $function: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read
-            args:
-            - $args.self
-      read-bytes:
-        $function: $self
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_bytes
-            args:
-            - $args.self
-      read-bytes-up-to:
-        $function: $self
-        args:
-          limit: $uint64
-        return:
-          $result.result:
-            t: $bytes-lib.bytes
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_bytes_up_to
-            args:
-            - $args.self
-            - $args.limit
-      read-line:
-        $function: $self
-        return:
-          $result.result:
-            t: $str
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_read_line
-            args:
-            - $args.self
-    $writable:
-      write-string:
-        $function: $self
-        args:
-          s: $str
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write
-            args:
-            - $args.self
-            - $args.s
-      write-bytes:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes
-            args:
-            - $args.self
-            - $args.b
-      write-bytes-some:
-        $function: $self
-        args:
-          b: $bytes-lib.bytes
-        return:
-          $result.result:
-            t: $uint64
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_write_bytes_some
-            args:
-            - $args.self
-            - $args.b
-      flush:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_sync
-            args:
-            - $args.self
-    $closeable:
-      close:
-        $function: $self
-        return:
-          $result.result:
-            t: $void
-            e: $fs-error
-        do:
-        - $wasm:
-            import:
-              module: vibra_v1
-              name: fd_close
-            args:
-            - $args.self
-open-read:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t: $read-file
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_open_read
-      args:
-      - $args.input
-      - $args.capability
-open-write:
-  $function:
-    input: $path
-  args:
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $write-file
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_open_write
-      args:
-      - $args.input
-      - $args.capability
-open-append:
-  $function:
-    input: $path
-  args:
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $append-file
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_open_append
-      args:
-      - $args.input
-      - $args.capability
-open-read-write:
-  $function:
-    input: $path
-  args:
-    read-capability: $read-capability
-    write-capability: $write-capability
-  return:
-    $result.result:
-      t: $read-write-file
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_open_read_write
-      args:
-      - $args.input
-      - $args.read-capability
-      - $args.write-capability
-read-to-string:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t: $str
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_read_to_string
-      args:
-      - $args.input
-      - $args.capability
-write-string-all:
-  $function:
-    input: $path
-  args:
-    s: $str
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_write_string_all
-      args:
-      - $args.input
-      - $args.s
-      - $args.capability
-append-string:
-  $function:
-    input: $path
-  args:
-    s: $str
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_append_string
-      args:
-      - $args.input
-      - $args.s
-      - $args.capability
-exists:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return: $bool
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_exists
-      args:
-      - $args.input
-      - $args.capability
-create-dir-all:
-  $function:
-    input: $path
-  args:
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_create_dir_all
-      args:
-      - $args.input
-      - $args.capability
-remove-file:
-  $function:
-    input: $path
-  args:
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_remove_file
-      args:
-      - $args.input
-      - $args.capability
-remove-dir:
-  $function:
-    input: $path
-  args:
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_remove_dir
-      args:
-      - $args.input
-      - $args.capability
-read-dir:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t:
-        $array: $path
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_read_dir
-      args:
-      - $args.input
-      - $args.capability
-metadata:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t: $str
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_metadata
-      args:
-      - $args.input
-      - $args.capability
-canonicalize:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t: $path
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_canonicalize
-      args:
-      - $args.input
-      - $args.capability
-read-dir-entries:
-  $function:
-    input: $path
-  args:
-    capability: $read-capability
-  return:
-    $result.result:
-      t:
-        $array: $directory-entry
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_read_dir_entries
-      args:
-      - $args.input
-      - $args.capability
-open-write-options:
-  $function:
-    input: $path
-  args:
-    create: $bool
-    create-new: $bool
-    truncate: $bool
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $write-file
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_open_write_options
-      args:
-      - $args.input
-      - $args.create
-      - $args.create-new
-      - $args.truncate
-      - $args.capability
-rename:
-  $function:
-    input: $path
-  args:
-    to: $path
-    capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_rename
-      args:
-      - $args.input
-      - $args.to
-      - $args.capability
-copy:
-  $function:
-    input: $path
-  args:
-    to: $path
-    read-capability: $read-capability
-    write-capability: $write-capability
-  return:
-    $result.result:
-      t: $void
-      e: $fs-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: fs_copy
-      args:
-      - $args.input
-      - $args.to
-      - $args.read-capability
-      - $args.write-capability
+(import bytes-lib "./bytes.vibra")
+(import result "./result.vibra")
+(import option "./option.vibra")
+(import error-lib "./error.vibra")
+(import error "./error.vibra")
+(def
+  path
+  (newtype str)
+  defs: (
+    (fn
+      new
+      ((input str))
+      self
+      (do (wasm import: (import "vibra_v1" "path_new") args: ((arg input))))
+    )
+    (fn
+      join
+      ((self self) (segment str))
+      self
+      (do
+        (wasm
+          import: (import "vibra_v1" "path_join")
+          args: ((arg self) (arg segment))
+        )
+      )
+    )
+    (fn
+      parent
+      ((self self))
+      (option.option self)
+      (do (wasm import: (import "vibra_v1" "path_parent") args: ((arg self))))
+    )
+    (fn
+      extension
+      ((self self))
+      (option.option str)
+      (do (wasm import: (import "vibra_v1" "path_extension") args: ((arg self))))
+    )
+    (fn
+      file-name
+      ((self self))
+      (option.option str)
+      (do (wasm import: (import "vibra_v1" "path_file_name") args: ((arg self))))
+    )
+    (fn
+      components
+      ((self self))
+      (result.result (array str) fs-error)
+      (do
+        (wasm import: (import "vibra_v1" "path_components") args: ((arg self)))
+      )
+    )
+  )
+)
+(def
+  fs-error
+  (enum
+    (not-found void)
+    (permission-denied void)
+    (already-exists void)
+    (is-dir void)
+    (not-dir void)
+    (invalid-path void)
+    (invalid-handle void)
+    (resource-closed void)
+    (too-many-open-files void)
+    (io str)
+    (limit-exceeded void)
+  )
+  impls: (
+    (impl
+      error.error
+      methods: (
+        (method
+          kind
+          (fn
+            kind
+            ((self self))
+            error-lib.error-kind
+            (do
+              (match
+                self
+                (case
+                  (fs-error.not-found)
+                  (do (return (error-lib.error-kind.not-found)))
+                )
+                (case
+                  (fs-error.permission-denied)
+                  (do (return (error-lib.error-kind.permission-denied)))
+                )
+                (case
+                  (fs-error.already-exists)
+                  (do (return (error-lib.error-kind.already-exists)))
+                )
+                (case
+                  (fs-error.invalid-path)
+                  (do (return (error-lib.error-kind.invalid-input)))
+                )
+                (case
+                  (fs-error.resource-closed)
+                  (do (return (error-lib.error-kind.resource-closed)))
+                )
+                (case
+                  (fs-error.too-many-open-files)
+                  (do (return (error-lib.error-kind.resource-exhausted)))
+                )
+                (case
+                  (fs-error.limit-exceeded)
+                  (do (return (error-lib.error-kind.resource-exhausted)))
+                )
+                (case _ (do (return (error-lib.error-kind.io))))
+              )
+            )
+          )
+        )
+        (method
+          display
+          (fn
+            display
+            ((self self))
+            str
+            (do
+              (match
+                self
+                (case (fs-error.io (bind message)) (do (return message)))
+                (case _ (do (return "filesystem operation failed")))
+              )
+            )
+          )
+        )
+        (method
+          context
+          (fn
+            context
+            ((self self))
+            (option.option error-lib.context)
+            (do
+              (return
+                (option.option.some
+                  (error-lib.make-context
+                    (error-lib.error-kind.other)
+                    "filesystem"
+                    "filesystem operation failed"
+                    (error-lib.no-source)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
+(fn
+  error-kind
+  ((input fs-error))
+  error-lib.error-kind
+  (do (return (error.error.kind input)))
+)
+(def read-capability (capability fs-read))
+(def write-capability (capability fs-write))
+(def
+  directory-entry
+  (record (path path) (name str) (is-dir bool) (size uint64))
+)
+(def
+  readable
+  (interface
+    (read-string (fn-type (self) (result.result str fs-error)))
+    (read-bytes (fn-type (self) (result.result bytes-lib.bytes fs-error)))
+    (read-bytes-up-to
+      (fn-type (self uint64) (result.result bytes-lib.bytes fs-error))
+    )
+    (read-line (fn-type (self) (result.result str fs-error)))
+  )
+)
+(def
+  writable
+  (interface
+    (write-string (fn-type (self str) (result.result void fs-error)))
+    (write-bytes (fn-type (self bytes-lib.bytes) (result.result void fs-error)))
+    (write-bytes-some
+      (fn-type (self bytes-lib.bytes) (result.result uint64 fs-error))
+    )
+    (flush (fn-type (self) (result.result void fs-error)))
+  )
+)
+(def
+  appendable
+  (interface
+    (append-string (fn-type (self str) (result.result void fs-error)))
+    (append-bytes (fn-type (self bytes-lib.bytes) (result.result void fs-error)))
+  )
+)
+(def closeable (interface (close (fn-type (self) (result.result void fs-error)))))
+(def
+  read-file
+  (handle read)
+  impls: (
+    (impl
+      readable
+      methods: (
+        (method
+          read-string
+          (fn
+            read-string
+            ((self self))
+            (result.result str fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_read") args: ((arg self))))
+          )
+        )
+        (method
+          read-bytes
+          (fn
+            read-bytes
+            ((self self))
+            (result.result bytes-lib.bytes fs-error)
+            (do
+              (wasm import: (import "vibra_v1" "fd_read_bytes") args: ((arg self)))
+            )
+          )
+        )
+        (method
+          read-bytes-up-to
+          (fn
+            read-bytes-up-to
+            ((self self) (limit uint64))
+            (result.result bytes-lib.bytes fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_read_bytes_up_to")
+                args: ((arg self) (arg limit))
+              )
+            )
+          )
+        )
+        (method
+          read-line
+          (fn
+            read-line
+            ((self self))
+            (result.result str fs-error)
+            (do
+              (wasm import: (import "vibra_v1" "fd_read_line") args: ((arg self)))
+            )
+          )
+        )
+      )
+    )
+    (impl
+      closeable
+      methods: (
+        (method
+          close
+          (fn
+            close
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+          )
+        )
+      )
+    )
+  )
+)
+(def
+  write-file
+  (handle write)
+  impls: (
+    (impl
+      writable
+      methods: (
+        (method
+          write-string
+          (fn
+            write-string
+            ((self self) (s str))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write")
+                args: ((arg self) (arg s))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes
+          (fn
+            write-bytes
+            ((self self) (b bytes-lib.bytes))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes-some
+          (fn
+            write-bytes-some
+            ((self self) (b bytes-lib.bytes))
+            (result.result uint64 fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes_some")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          flush
+          (fn
+            flush
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+          )
+        )
+      )
+    )
+    (impl
+      closeable
+      methods: (
+        (method
+          close
+          (fn
+            close
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+          )
+        )
+      )
+    )
+  )
+)
+(def
+  append-file
+  (handle write)
+  impls: (
+    (impl
+      writable
+      methods: (
+        (method
+          write-string
+          (fn
+            write-string
+            ((self self) (s str))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write")
+                args: ((arg self) (arg s))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes
+          (fn
+            write-bytes
+            ((self self) (b bytes-lib.bytes))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes-some
+          (fn
+            write-bytes-some
+            ((self self) (b bytes-lib.bytes))
+            (result.result uint64 fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes_some")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          flush
+          (fn
+            flush
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+          )
+        )
+      )
+    )
+    (impl
+      appendable
+      methods: (
+        (method
+          append-string
+          (fn
+            append-string
+            ((self self) (s str))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write")
+                args: ((arg self) (arg s))
+              )
+            )
+          )
+        )
+        (method
+          append-bytes
+          (fn
+            append-bytes
+            ((self self) (b bytes-lib.bytes))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+      )
+    )
+    (impl
+      closeable
+      methods: (
+        (method
+          close
+          (fn
+            close
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+          )
+        )
+      )
+    )
+  )
+)
+(def
+  read-write-file
+  (handle read-write)
+  impls: (
+    (impl
+      readable
+      methods: (
+        (method
+          read-string
+          (fn
+            read-string
+            ((self self))
+            (result.result str fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_read") args: ((arg self))))
+          )
+        )
+        (method
+          read-bytes
+          (fn
+            read-bytes
+            ((self self))
+            (result.result bytes-lib.bytes fs-error)
+            (do
+              (wasm import: (import "vibra_v1" "fd_read_bytes") args: ((arg self)))
+            )
+          )
+        )
+        (method
+          read-bytes-up-to
+          (fn
+            read-bytes-up-to
+            ((self self) (limit uint64))
+            (result.result bytes-lib.bytes fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_read_bytes_up_to")
+                args: ((arg self) (arg limit))
+              )
+            )
+          )
+        )
+        (method
+          read-line
+          (fn
+            read-line
+            ((self self))
+            (result.result str fs-error)
+            (do
+              (wasm import: (import "vibra_v1" "fd_read_line") args: ((arg self)))
+            )
+          )
+        )
+      )
+    )
+    (impl
+      writable
+      methods: (
+        (method
+          write-string
+          (fn
+            write-string
+            ((self self) (s str))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write")
+                args: ((arg self) (arg s))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes
+          (fn
+            write-bytes
+            ((self self) (b bytes-lib.bytes))
+            (result.result void fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          write-bytes-some
+          (fn
+            write-bytes-some
+            ((self self) (b bytes-lib.bytes))
+            (result.result uint64 fs-error)
+            (do
+              (wasm
+                import: (import "vibra_v1" "fd_write_bytes_some")
+                args: ((arg self) (arg b))
+              )
+            )
+          )
+        )
+        (method
+          flush
+          (fn
+            flush
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+          )
+        )
+      )
+    )
+    (impl
+      closeable
+      methods: (
+        (method
+          close
+          (fn
+            close
+            ((self self))
+            (result.result void fs-error)
+            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+          )
+        )
+      )
+    )
+  )
+)
+(fn
+  open-read
+  ((input path) (capability read-capability))
+  (result.result read-file fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_open_read")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  open-write
+  ((input path) (capability write-capability))
+  (result.result write-file fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_open_write")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  open-append
+  ((input path) (capability write-capability))
+  (result.result append-file fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_open_append")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  open-read-write
+  (
+    (input path)
+    (read-capability read-capability)
+    (write-capability write-capability)
+  )
+  (result.result read-write-file fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_open_read_write")
+      args: ((arg input) (arg read-capability) (arg write-capability))
+    )
+  )
+)
+(fn
+  read-to-string
+  ((input path) (capability read-capability))
+  (result.result str fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_read_to_string")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  write-string-all
+  ((input path) (s str) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_write_string_all")
+      args: ((arg input) (arg s) (arg capability))
+    )
+  )
+)
+(fn
+  append-string
+  ((input path) (s str) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_append_string")
+      args: ((arg input) (arg s) (arg capability))
+    )
+  )
+)
+(fn
+  exists
+  ((input path) (capability read-capability))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_exists")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  create-dir-all
+  ((input path) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_create_dir_all")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  remove-file
+  ((input path) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_remove_file")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  remove-dir
+  ((input path) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_remove_dir")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  read-dir
+  ((input path) (capability read-capability))
+  (result.result (array path) fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_read_dir")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  metadata
+  ((input path) (capability read-capability))
+  (result.result str fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_metadata")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  canonicalize
+  ((input path) (capability read-capability))
+  (result.result path fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_canonicalize")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  read-dir-entries
+  ((input path) (capability read-capability))
+  (result.result (array directory-entry) fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_read_dir_entries")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  open-write-options
+  (
+    (input path)
+    (create bool)
+    (create-new bool)
+    (truncate bool)
+    (capability write-capability)
+  )
+  (result.result write-file fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_open_write_options")
+      args: ((arg input) (arg create) (arg create-new) (arg truncate) (arg capability))
+    )
+  )
+)
+(fn
+  rename
+  ((input path) (to path) (capability write-capability))
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_rename")
+      args: ((arg input) (arg to) (arg capability))
+    )
+  )
+)
+(fn
+  copy
+  (
+    (input path)
+    (to path)
+    (read-capability read-capability)
+    (write-capability write-capability)
+  )
+  (result.result void fs-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "fs_copy")
+      args: ((arg input) (arg to) (arg read-capability) (arg write-capability))
+    )
+  )
+)
