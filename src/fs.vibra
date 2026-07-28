@@ -158,8 +158,6 @@
   error-lib.error-kind
   (do (return (error.error.kind input)))
 )
-(def read-capability (capability fs-read))
-(def write-capability (capability fs-write))
 (def
   directory-entry
   (record (path path) (name str) (is-dir bool) (size uint64))
@@ -577,214 +575,141 @@
 )
 (fn
   open-read
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result read-file fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_open_read")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_open_read") args: ((arg input))))
 )
 (fn
   open-write
-  ((input path) (capability write-capability))
+  ((input path))
   (result.result write-file fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_open_write")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_open_write") args: ((arg input))))
 )
 (fn
   open-append
-  ((input path) (capability write-capability))
+  ((input path))
   (result.result append-file fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_open_append")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_open_append") args: ((arg input))))
 )
 (fn
   open-read-write
-  (
-    (input path)
-    (read-capability read-capability)
-    (write-capability write-capability)
-  )
+  ((input path))
   (result.result read-write-file fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_open_read_write")
-      args: ((arg input) (arg read-capability) (arg write-capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_open_read_write") args: ((arg input)))
   )
 )
 (fn
   read-to-string
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result str fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_read_to_string")
-      args: ((arg input) (arg capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_read_to_string") args: ((arg input)))
   )
 )
 (fn
   write-string-all
-  ((input path) (s str) (capability write-capability))
+  ((input path) (s str))
   (result.result void fs-error)
   (do
     (wasm
       import: (import "vibra_v1" "fs_write_string_all")
-      args: ((arg input) (arg s) (arg capability))
+      args: ((arg input) (arg s))
     )
   )
 )
 (fn
   append-string
-  ((input path) (s str) (capability write-capability))
+  ((input path) (s str))
   (result.result void fs-error)
   (do
     (wasm
       import: (import "vibra_v1" "fs_append_string")
-      args: ((arg input) (arg s) (arg capability))
+      args: ((arg input) (arg s))
     )
   )
 )
 (fn
   exists
-  ((input path) (capability read-capability))
+  ((input path))
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_exists")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_exists") args: ((arg input))))
 )
 (fn
   create-dir-all
-  ((input path) (capability write-capability))
+  ((input path))
   (result.result void fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_create_dir_all")
-      args: ((arg input) (arg capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_create_dir_all") args: ((arg input)))
   )
 )
 (fn
   remove-file
-  ((input path) (capability write-capability))
+  ((input path))
   (result.result void fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_remove_file")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_remove_file") args: ((arg input))))
 )
 (fn
   remove-dir
-  ((input path) (capability write-capability))
+  ((input path))
   (result.result void fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_remove_dir")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_remove_dir") args: ((arg input))))
 )
 (fn
   read-dir
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result (array path) fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_read_dir")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_read_dir") args: ((arg input))))
 )
 (fn
   metadata
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result str fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_metadata")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "fs_metadata") args: ((arg input))))
 )
 (fn
   canonicalize
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result path fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_canonicalize")
-      args: ((arg input) (arg capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_canonicalize") args: ((arg input)))
   )
 )
 (fn
   read-dir-entries
-  ((input path) (capability read-capability))
+  ((input path))
   (result.result (array directory-entry) fs-error)
   (do
     (wasm
       import: (import "vibra_v1" "fs_read_dir_entries")
-      args: ((arg input) (arg capability))
+      args: ((arg input))
     )
   )
 )
 (fn
   open-write-options
-  (
-    (input path)
-    (create bool)
-    (create-new bool)
-    (truncate bool)
-    (capability write-capability)
-  )
+  ((input path) (create bool) (create-new bool) (truncate bool))
   (result.result write-file fs-error)
   (do
     (wasm
       import: (import "vibra_v1" "fs_open_write_options")
-      args: ((arg input) (arg create) (arg create-new) (arg truncate) (arg capability))
+      args: ((arg input) (arg create) (arg create-new) (arg truncate))
     )
   )
 )
 (fn
   rename
-  ((input path) (to path) (capability write-capability))
+  ((input path) (to path))
   (result.result void fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_rename")
-      args: ((arg input) (arg to) (arg capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_rename") args: ((arg input) (arg to)))
   )
 )
 (fn
   copy
-  (
-    (input path)
-    (to path)
-    (read-capability read-capability)
-    (write-capability write-capability)
-  )
+  ((input path) (to path))
   (result.result void fs-error)
   (do
-    (wasm
-      import: (import "vibra_v1" "fs_copy")
-      args: ((arg input) (arg to) (arg read-capability) (arg write-capability))
-    )
+    (wasm import: (import "vibra_v1" "fs_copy") args: ((arg input) (arg to)))
   )
 )

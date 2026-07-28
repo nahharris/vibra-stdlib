@@ -1,11 +1,10 @@
 (import fs "./fs.vibra")
 (import result "./result.vibra")
-(def stdin-capability (capability stdin-read))
 (fn
   stdin
-  ((capability stdin-capability))
+  ()
   fs.read-file
-  (do (wasm import: (import "vibra_v1" "stdin_open") args: ((arg capability))))
+  (do (wasm import: (import "vibra_v1" "stdin_open") args: ()))
 )
 (fn
   stdout
@@ -57,10 +56,10 @@
 )
 (fn
   readln
-  ((capability stdin-capability))
+  ()
   (result.result str fs.fs-error)
   (do
-    (let input (io.stdin capability))
+    (let input (io.stdin))
     (let result (fs.readable.read-string input))
     (return result)
   )

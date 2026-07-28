@@ -163,7 +163,6 @@
     )
   )
 )
-(def run-capability (capability process-run))
 (def
   stdio-policy
   (enum (capture void) (inherit void) (null void) (stream void))
@@ -190,25 +189,15 @@
 )
 (fn
   run
-  ((input command) (capability run-capability))
+  ((input command))
   (result.result output process-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "process_run")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "process_run") args: ((arg input))))
 )
 (fn
   spawn
-  ((input command) (capability run-capability))
+  ((input command))
   (result.result child process-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "process_spawn")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "process_spawn") args: ((arg input))))
 )
 (fn
   wait
