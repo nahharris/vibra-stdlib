@@ -1,289 +1,248 @@
-bytes-lib:
-  $import: ./bytes.vibra
-fs:
-  $import: ./fs.vibra
-result:
-  $import: ./result.vibra
-error-lib:
-  $import: ./error.vibra
-error:
-  $import: ./error.vibra
-option:
-  $import: ./option.vibra
-process-error:
-  $enum:
-    permission-denied: $void
-    not-found: $void
-    invalid-input: $void
-    resource-closed: $void
-    resource-exhausted: $void
-    unavailable: $void
-    unsupported: $str
-    io: $str
-  =impl:
-    $error.error:
-      kind:
-        $function: $self
-        return: $error-lib.error-kind
-        do:
-        - $match: $args.self
-          when:
-          - case:
-              $process-error.permission-denied: null
-            do:
-            - $return:
-                $error-lib.error-kind.permission-denied: null
-          - case:
-              $process-error.not-found: null
-            do:
-            - $return:
-                $error-lib.error-kind.not-found: null
-          - case:
-              $process-error.invalid-input: null
-            do:
-            - $return:
-                $error-lib.error-kind.invalid-input: null
-          - case:
-              $process-error.resource-closed: null
-            do:
-            - $return:
-                $error-lib.error-kind.resource-closed: null
-          - case:
-              $process-error.resource-exhausted: null
-            do:
-            - $return:
-                $error-lib.error-kind.resource-exhausted: null
-          - case:
-              $process-error.unavailable: null
-            do:
-            - $return:
-                $error-lib.error-kind.unavailable: null
-          - case:
-              $process-error.unsupported:
-                $wildcard: null
-            do:
-            - $return:
-                $error-lib.error-kind.unsupported: null
-          - case:
-              $process-error.io:
-                $wildcard: null
-            do:
-            - $return:
-                $error-lib.error-kind.io: null
-      display:
-        $function: $self
-        return: $str
-        do:
-        - $match: $args.self
-          when:
-          - case:
-              $process-error.permission-denied: null
-            do:
-            - $return: process permission denied
-          - case:
-              $process-error.not-found: null
-            do:
-            - $return: executable not found
-          - case:
-              $process-error.invalid-input: null
-            do:
-            - $return: invalid process input
-          - case:
-              $process-error.resource-closed: null
-            do:
-            - $return: child already waited or closed
-          - case:
-              $process-error.resource-exhausted: null
-            do:
-            - $return: process resource limit exceeded
-          - case:
-              $process-error.unavailable: null
-            do:
-            - $return: child pipe unavailable
-          - case:
-              $process-error.unsupported:
-                $bind: message
-            do:
-            - $return: $message
-          - case:
-              $process-error.io:
-                $bind: message
-            do:
-            - $return: $message
-      context:
-        $function: $self
-        return:
-          $option.option:
-            t: $error-lib.context
-        do:
-        - $match: $args.self
-          when:
-          - case:
-              $process-error.unsupported:
-                $bind: message
-            do:
-            - $return:
-                $option.option.some:
-                  $record:
-                    kind:
-                      $error-lib.error-kind.unsupported: null
-                    operation: process
-                    message: $message
-                    source:
-                      $option.option.some: $message
-          - case:
-              $process-error.io:
-                $bind: message
-            do:
-            - $return:
-                $option.option.some:
-                  $record:
-                    kind:
-                      $error-lib.error-kind.io: null
-                    operation: process
-                    message: $message
-                    source:
-                      $option.option.some: $message
-          - case:
-              $wildcard: null
-            do:
-            - $return:
-                $option.option.some:
-                  $record:
-                    kind:
-                      $error-lib.error-kind.other: null
-                    operation: process
-                    message: process operation failed
-                    source:
-                      $option.option.some: process operation failed
-run-capability:
-  $capability.process-run: null
-stdio-policy:
-  $enum:
-    capture: $void
-    inherit: $void
-    'null': $void
-    stream: $void
-output:
-  $record:
-    success: $bool
-    code: $int64
-    stdout: $bytes-lib.bytes
-    stderr: $bytes-lib.bytes
-child:
-  $handle.process: null
-command:
-  $record:
-    executable: $str
-    arguments:
-      $array: $str
-    environment:
-      $map:
-        key: $str
-        value: $str
-    cwd: $str
-    stdio: $stdio-policy
-run:
-  $function:
-    input: $command
-  args:
-    capability: $run-capability
-  return:
-    $result.result:
-      t: $output
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_run
-      args:
-      - $args.input
-      - $args.capability
-spawn:
-  $function:
-    input: $command
-  args:
-    capability: $run-capability
-  return:
-    $result.result:
-      t: $child
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_spawn
-      args:
-      - $args.input
-      - $args.capability
-wait:
-  $function:
-    input: $child
-  return:
-    $result.result:
-      t: $output
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_wait
-      args:
-      - $args.input
-kill:
-  $function:
-    input: $child
-  return:
-    $result.result:
-      t: $void
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_kill
-      args:
-      - $args.input
-stdin:
-  $function:
-    input: $child
-  return:
-    $result.result:
-      t: $fs.write-file
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_child_stdin
-      args:
-      - $args.input
-stdout:
-  $function:
-    input: $child
-  return:
-    $result.result:
-      t: $fs.read-file
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_child_stdout
-      args:
-      - $args.input
-stderr:
-  $function:
-    input: $child
-  return:
-    $result.result:
-      t: $fs.read-file
-      e: $process-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: process_child_stderr
-      args:
-      - $args.input
+(import bytes-lib "./bytes.vibra")
+(import fs "./fs.vibra")
+(import result "./result.vibra")
+(import error-lib "./error.vibra")
+(import error "./error.vibra")
+(import option "./option.vibra")
+(def
+  process-error
+  (enum
+    (permission-denied void)
+    (not-found void)
+    (invalid-input void)
+    (resource-closed void)
+    (resource-exhausted void)
+    (unavailable void)
+    (unsupported str)
+    (io str)
+  )
+  impls: (
+    (impl
+      error.error
+      methods: (
+        (method
+          kind
+          (fn
+            kind
+            ((self self))
+            error-lib.error-kind
+            (do
+              (match
+                self
+                (case
+                  (process-error.permission-denied)
+                  (do (return (error-lib.error-kind.permission-denied)))
+                )
+                (case
+                  (process-error.not-found)
+                  (do (return (error-lib.error-kind.not-found)))
+                )
+                (case
+                  (process-error.invalid-input)
+                  (do (return (error-lib.error-kind.invalid-input)))
+                )
+                (case
+                  (process-error.resource-closed)
+                  (do (return (error-lib.error-kind.resource-closed)))
+                )
+                (case
+                  (process-error.resource-exhausted)
+                  (do (return (error-lib.error-kind.resource-exhausted)))
+                )
+                (case
+                  (process-error.unavailable)
+                  (do (return (error-lib.error-kind.unavailable)))
+                )
+                (case
+                  (process-error.unsupported _)
+                  (do (return (error-lib.error-kind.unsupported)))
+                )
+                (case (process-error.io _) (do (return (error-lib.error-kind.io))))
+              )
+            )
+          )
+        )
+        (method
+          display
+          (fn
+            display
+            ((self self))
+            str
+            (do
+              (match
+                self
+                (case
+                  (process-error.permission-denied)
+                  (do (return "process permission denied"))
+                )
+                (case (process-error.not-found) (do (return "executable not found")))
+                (case
+                  (process-error.invalid-input)
+                  (do (return "invalid process input"))
+                )
+                (case
+                  (process-error.resource-closed)
+                  (do (return "child already waited or closed"))
+                )
+                (case
+                  (process-error.resource-exhausted)
+                  (do (return "process resource limit exceeded"))
+                )
+                (case
+                  (process-error.unavailable)
+                  (do (return "child pipe unavailable"))
+                )
+                (case
+                  (process-error.unsupported (bind message))
+                  (do (return message))
+                )
+                (case (process-error.io (bind message)) (do (return message)))
+              )
+            )
+          )
+        )
+        (method
+          context
+          (fn
+            context
+            ((self self))
+            (option.option error-lib.context)
+            (do
+              (match
+                self
+                (case
+                  (process-error.unsupported (bind message))
+                  (do
+                    (return
+                      (option.option.some
+                        (record
+                          (kind (error-lib.error-kind.unsupported))
+                          (operation "process")
+                          (message message)
+                          (source (option.option.some message))
+                        )
+                      )
+                    )
+                  )
+                )
+                (case
+                  (process-error.io (bind message))
+                  (do
+                    (return
+                      (option.option.some
+                        (record
+                          (kind (error-lib.error-kind.io))
+                          (operation "process")
+                          (message message)
+                          (source (option.option.some message))
+                        )
+                      )
+                    )
+                  )
+                )
+                (case
+                  _
+                  (do
+                    (return
+                      (option.option.some
+                        (record
+                          (kind (error-lib.error-kind.other))
+                          (operation "process")
+                          (message "process operation failed")
+                          (source (option.option.some "process operation failed"))
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
+(def run-capability (capability process-run))
+(def
+  stdio-policy
+  (enum (capture void) (inherit void) (null void) (stream void))
+)
+(def
+  output
+  (record
+    (success bool)
+    (code int64)
+    (stdout bytes-lib.bytes)
+    (stderr bytes-lib.bytes)
+  )
+)
+(def child (handle process))
+(def
+  command
+  (record
+    (executable str)
+    (arguments (array str))
+    (environment (map str str))
+    (cwd str)
+    (stdio stdio-policy)
+  )
+)
+(fn
+  run
+  ((input command) (capability run-capability))
+  (result.result output process-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "process_run")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  spawn
+  ((input command) (capability run-capability))
+  (result.result child process-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "process_spawn")
+      args: ((arg input) (arg capability))
+    )
+  )
+)
+(fn
+  wait
+  ((input child))
+  (result.result output process-error)
+  (do (wasm import: (import "vibra_v1" "process_wait") args: ((arg input))))
+)
+(fn
+  kill
+  ((input child))
+  (result.result void process-error)
+  (do (wasm import: (import "vibra_v1" "process_kill") args: ((arg input))))
+)
+(fn
+  stdin
+  ((input child))
+  (result.result fs.write-file process-error)
+  (do
+    (wasm import: (import "vibra_v1" "process_child_stdin") args: ((arg input)))
+  )
+)
+(fn
+  stdout
+  ((input child))
+  (result.result fs.read-file process-error)
+  (do
+    (wasm import: (import "vibra_v1" "process_child_stdout") args: ((arg input)))
+  )
+)
+(fn
+  stderr
+  ((input child))
+  (result.result fs.read-file process-error)
+  (do
+    (wasm import: (import "vibra_v1" "process_child_stderr") args: ((arg input)))
+  )
+)

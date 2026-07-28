@@ -1,16 +1,2 @@
-display:
-  $interface:
-    display:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return: $str
-debug:
-  $interface:
-    debug:
-      $fn-type:
-        args:
-          $record:
-            self: $self
-        return: $str
+(def display (interface (display (fn-type (self) str))))
+(def debug (interface (debug (fn-type (self) str))))

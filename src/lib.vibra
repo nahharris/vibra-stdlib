@@ -1,40 +1,20 @@
-bytes:
-  $import: ./bytes.vibra
-code:
-  $import: ./code.vibra
-collections:
-  $import: ./collections.vibra
-convert:
-  $import: ./convert.vibra
-display:
-  $import: ./display.vibra
-env:
-  $import: ./env.vibra
-error:
-  $import: ./error.vibra
-from:
-  $import: ./from.vibra
-fs:
-  $import: ./fs.vibra
-into:
-  $import: ./into.vibra
-io:
-  $import: ./io.vibra
-net:
-  $import: ./net.vibra
-option:
-  $import: ./option.vibra
-process:
-  $import: ./process.vibra
-random:
-  $import: ./random.vibra
-result:
-  $import: ./result.vibra
-sys:
-  $import: ./sys.vibra
-test:
-  $import: ./test.vibra
-text:
-  $import: ./text.vibra
-time:
-  $import: ./time.vibra
+(import bytes "./bytes.vibra")
+(import code "./code.vibra")
+(import collections "./collections.vibra")
+(import convert "./convert.vibra")
+(import display "./display.vibra")
+(import env "./env.vibra")
+(import error "./error.vibra")
+(import from "./from.vibra")
+(import fs "./fs.vibra")
+(import into "./into.vibra")
+(import io "./io.vibra")
+(import net "./net.vibra")
+(import option "./option.vibra")
+(import process "./process.vibra")
+(import random "./random.vibra")
+(import result "./result.vibra")
+(import sys "./sys.vibra")
+(import test "./test.vibra")
+(import text "./text.vibra")
+(import time "./time.vibra")

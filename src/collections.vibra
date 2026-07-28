@@ -1,297 +1,149 @@
-option:
-  $import: ./option.vibra
-result:
-  $import: ./result.vibra
-collection-error:
-  $enum:
-    out-of-bounds:
-      $record:
-        index: $uint64
-        len: $uint64
-    limit-exceeded: $void
-array:
-  $array: $t
-  =where:
-    t: []
-string-map:
-  $map:
-    key: $str
-    value: $v
-  =where:
-    v: []
-removed-array:
-  $record:
-    values:
-      $array: $t
-    removed: $t
-  =where:
-    t: []
-array-len:
-  $function:
-    values:
-      $array: $t
-  return: $uint64
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_len
-      args:
-      - $args.values
-array-get:
-  $function:
-    values:
-      $array: $t
-  args:
-    index: $uint64
-  return:
-    $option.option:
-      t: $t
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_get
-      args:
-      - $args.values
-      - $args.index
-array-set:
-  $function:
-    values:
-      $array: $t
-  args:
-    index: $uint64
-    value: $t
-  return:
-    $result.result:
-      t:
-        $array: $t
-      e: $collection-error
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_set
-      args:
-      - $args.values
-      - $args.index
-      - $args.value
-array-slice:
-  $function:
-    values:
-      $array: $t
-  args:
-    start: $uint64
-    end: $uint64
-  return:
-    $result.result:
-      t:
-        $array: $t
-      e: $collection-error
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_slice
-      args:
-      - $args.values
-      - $args.start
-      - $args.end
-array-append:
-  $function:
-    values:
-      $array: $t
-  args:
-    value: $t
-  return:
-    $result.result:
-      t:
-        $array: $t
-      e: $collection-error
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_append
-      args:
-      - $args.values
-      - $args.value
-array-insert:
-  $function:
-    values:
-      $array: $t
-  args:
-    index: $uint64
-    value: $t
-  return:
-    $result.result:
-      t:
-        $array: $t
-      e: $collection-error
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_insert
-      args:
-      - $args.values
-      - $args.index
-      - $args.value
-array-remove:
-  $function:
-    values:
-      $array: $t
-  args:
-    index: $uint64
-  return:
-    $result.result:
-      t:
-        $removed-array:
-          t: $t
-      e: $collection-error
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_remove
-      args:
-      - $args.values
-      - $args.index
-array-contains:
-  $function:
-    values:
-      $array: $t
-  args:
-    value: $t
-  return: $bool
-  =where:
-    t: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: array_contains
-      args:
-      - $args.values
-      - $args.value
-map-len:
-  $function:
-    values:
-      $map:
-        key: $str
-        value: $v
-  return: $uint64
-  =where:
-    v: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: map_len
-      args:
-      - $args.values
-map-get:
-  $function:
-    values:
-      $map:
-        key: $str
-        value: $v
-  args:
-    key: $str
-  return:
-    $option.option:
-      t: $v
-  =where:
-    v: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: map_get
-      args:
-      - $args.values
-      - $args.key
-map-insert:
-  $function:
-    values:
-      $map:
-        key: $str
-        value: $v
-  args:
-    key: $str
-    value: $v
-  return:
-    $result.result:
-      t:
-        $map:
-          key: $str
-          value: $v
-      e: $collection-error
-  =where:
-    v: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: map_insert
-      args:
-      - $args.values
-      - $args.key
-      - $args.value
-map-remove:
-  $function:
-    values:
-      $map:
-        key: $str
-        value: $v
-  args:
-    key: $str
-  return:
-    $option.option:
-      t:
-        $map:
-          key: $str
-          value: $v
-  =where:
-    v: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: map_remove
-      args:
-      - $args.values
-      - $args.key
-map-contains-key:
-  $function:
-    values:
-      $map:
-        key: $str
-        value: $v
-  args:
-    key: $str
-  return: $bool
-  =where:
-    v: []
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: map_contains_key
-      args:
-      - $args.values
-      - $args.key
+(import option "./option.vibra")
+(import result "./result.vibra")
+(def
+  collection-error
+  (enum
+    (out-of-bounds (record (index uint64) (len uint64)))
+    (limit-exceeded void)
+  )
+)
+(def array (array t) where: ((t)))
+(def string-map (map str v) where: ((v)))
+(def removed-array (record (values (array t)) (removed t)) where: ((t)))
+(fn
+  array-len
+  ((values (array t)))
+  uint64
+  (do (wasm import: (import "vibra_v1" "array_len") args: ((arg values))))
+  where: ((t))
+)
+(fn
+  array-get
+  ((values (array t)) (index uint64))
+  (option.option t)
+  (do
+    (wasm import: (import "vibra_v1" "array_get") args: ((arg values) (arg index)))
+  )
+  where: ((t))
+)
+(fn
+  array-set
+  ((values (array t)) (index uint64) (value t))
+  (result.result (array t) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_set")
+      args: ((arg values) (arg index) (arg value))
+    )
+  )
+  where: ((t))
+)
+(fn
+  array-slice
+  ((values (array t)) (start uint64) (end uint64))
+  (result.result (array t) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_slice")
+      args: ((arg values) (arg start) (arg end))
+    )
+  )
+  where: ((t))
+)
+(fn
+  array-append
+  ((values (array t)) (value t))
+  (result.result (array t) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_append")
+      args: ((arg values) (arg value))
+    )
+  )
+  where: ((t))
+)
+(fn
+  array-insert
+  ((values (array t)) (index uint64) (value t))
+  (result.result (array t) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_insert")
+      args: ((arg values) (arg index) (arg value))
+    )
+  )
+  where: ((t))
+)
+(fn
+  array-remove
+  ((values (array t)) (index uint64))
+  (result.result (removed-array t) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_remove")
+      args: ((arg values) (arg index))
+    )
+  )
+  where: ((t))
+)
+(fn
+  array-contains
+  ((values (array t)) (value t))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "array_contains")
+      args: ((arg values) (arg value))
+    )
+  )
+  where: ((t))
+)
+(fn
+  map-len
+  ((values (map str v)))
+  uint64
+  (do (wasm import: (import "vibra_v1" "map_len") args: ((arg values))))
+  where: ((v))
+)
+(fn
+  map-get
+  ((values (map str v)) (key str))
+  (option.option v)
+  (do
+    (wasm import: (import "vibra_v1" "map_get") args: ((arg values) (arg key)))
+  )
+  where: ((v))
+)
+(fn
+  map-insert
+  ((values (map str v)) (key str) (value v))
+  (result.result (map str v) collection-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "map_insert")
+      args: ((arg values) (arg key) (arg value))
+    )
+  )
+  where: ((v))
+)
+(fn
+  map-remove
+  ((values (map str v)) (key str))
+  (option.option (map str v))
+  (do
+    (wasm import: (import "vibra_v1" "map_remove") args: ((arg values) (arg key)))
+  )
+  where: ((v))
+)
+(fn
+  map-contains-key
+  ((values (map str v)) (key str))
+  bool
+  (do
+    (wasm
+      import: (import "vibra_v1" "map_contains_key")
+      args: ((arg values) (arg key))
+    )
+  )
+  where: ((v))
+)

@@ -1,18 +1,13 @@
-bytes-lib:
-  $import: ./bytes.vibra
-capability:
-  $capability.random: null
-bytes:
-  $function:
-    input: $uint64
-  args:
-    capability: $capability
-  return: $bytes-lib.bytes
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: random_bytes
-      args:
-      - $args.input
-      - $args.capability
+(import bytes-lib "./bytes.vibra")
+(def capability (capability random))
+(fn
+  bytes
+  ((input uint64) (capability capability))
+  bytes-lib.bytes
+  (do
+    (wasm
+      import: (import "vibra_v1" "random_bytes")
+      args: ((arg input) (arg capability))
+    )
+  )
+)

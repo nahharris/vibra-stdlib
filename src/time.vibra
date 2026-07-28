@@ -1,93 +1,71 @@
-capability:
-  $capability.clock: null
-result:
-  $import: ./result.vibra
-duration:
-  $newtype: $uint64
-instant:
-  $newtype: $uint64
-time-error:
-  $enum:
-    overflow: $void
-    invalid-order: $void
-milliseconds:
-  $function:
-    value: $uint64
-  return: $duration
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_duration_from_millis
-      args:
-      - $args.value
-now-unix-millis:
-  $function:
-    capability: $capability
-  return: $uint64
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_now_unix_millis
-      args:
-      - $args.capability
-monotonic-now:
-  $function:
-    capability: $capability
-  return: $instant
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_monotonic_millis
-      args:
-      - $args.capability
-duration-add:
-  $function:
-    left: $duration
-  args:
-    right: $duration
-  return:
-    $result.result:
-      t: $duration
-      e: $time-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_duration_add
-      args:
-      - $args.left
-      - $args.right
-duration-between:
-  $function:
-    earlier: $instant
-  args:
-    later: $instant
-  return:
-    $result.result:
-      t: $duration
-      e: $time-error
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_duration_between
-      args:
-      - $args.earlier
-      - $args.later
-sleep:
-  $function:
-    duration: $duration
-  args:
-    capability: $capability
-  return: $void
-  do:
-  - $wasm:
-      import:
-        module: vibra_v1
-        name: clock_sleep_millis
-      args:
-      - $args.duration
-      - $args.capability
+(def capability (capability clock))
+(import result "./result.vibra")
+(def duration (newtype uint64))
+(def instant (newtype uint64))
+(def time-error (enum (overflow void) (invalid-order void)))
+(fn
+  milliseconds
+  ((value uint64))
+  duration
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_duration_from_millis")
+      args: ((arg value))
+    )
+  )
+)
+(fn
+  now-unix-millis
+  ((capability capability))
+  uint64
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_now_unix_millis")
+      args: ((arg capability))
+    )
+  )
+)
+(fn
+  monotonic-now
+  ((capability capability))
+  instant
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_monotonic_millis")
+      args: ((arg capability))
+    )
+  )
+)
+(fn
+  duration-add
+  ((left duration) (right duration))
+  (result.result duration time-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_duration_add")
+      args: ((arg left) (arg right))
+    )
+  )
+)
+(fn
+  duration-between
+  ((earlier instant) (later instant))
+  (result.result duration time-error)
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_duration_between")
+      args: ((arg earlier) (arg later))
+    )
+  )
+)
+(fn
+  sleep
+  ((duration duration) (capability capability))
+  void
+  (do
+    (wasm
+      import: (import "vibra_v1" "clock_sleep_millis")
+      args: ((arg duration) (arg capability))
+    )
+  )
+)
