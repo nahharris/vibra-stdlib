@@ -4,11 +4,10 @@ This repository is the canonical source distribution for Vibra's standard
 library. Vibra projects consume an exact Git revision as an ordinary source
 dependency and vendor it under `dep/std`.
 
-```yaml
-dependencies:
-  std:
-    git: https://github.com/nahharris/vibra-stdlib.git
-    rev: <full-commit-id>
+```text
+(project
+  (package "my-app" "0.1.0")
+  (dependency std git: "https://github.com/nahharris/vibra-stdlib.git" rev: "<full-commit-id>"))
 ```
 
 The Vibra compiler repository pins this repository as its `stdlib/` submodule.
@@ -22,14 +21,19 @@ Using a compatible `vibra` executable:
 
 ```sh
 vibra check .
-vibra fmt --output yaml
+vibra fmt
 vibra lint --deny-warnings
 ```
 
 The end-to-end stdlib behavior suite currently runs from the compiler
 repository with `cargo run -- test`. Changes to this repository must update the
-matching `tests/stdlib-*.vibra` coverage there until the suite is migrated into
-this repository.
+matching `tests/stdlib-*.vibra` coverage there.
+
+## Source format
+
+All `.vibra` modules and `project.vibra` use Vibra's S-expression syntax.
+`manifest.yaml` is not part of the distribution; project metadata lives in
+`project.vibra`.
 
 ## Collections
 
