@@ -1,4 +1,3 @@
-(def capability (capability system-info))
 (import result "./result.vibra")
 (def info-record (record (operating-system str) (architecture str) (family str)))
 (def
@@ -7,37 +6,31 @@
 )
 (fn
   info
-  ((capability capability))
+  ()
   info-record
-  (do (wasm import: (import "vibra_v1" "system_info") args: ((arg capability))))
+  (do (wasm import: (import "vibra_v1" "system_info") args: ()))
 )
 (fn
   args
-  ((capability capability))
+  ()
   (array str)
-  (do (wasm import: (import "vibra_v1" "system_args") args: ((arg capability))))
+  (do (wasm import: (import "vibra_v1" "system_args") args: ()))
 )
 (fn
   current-dir
-  ((capability capability))
+  ()
   (result.result str location-error)
-  (do
-    (wasm import: (import "vibra_v1" "system_current_dir") args: ((arg capability)))
-  )
+  (do (wasm import: (import "vibra_v1" "system_current_dir") args: ()))
 )
 (fn
   executable
-  ((capability capability))
+  ()
   (result.result str location-error)
-  (do
-    (wasm import: (import "vibra_v1" "system_executable") args: ((arg capability)))
-  )
+  (do (wasm import: (import "vibra_v1" "system_executable") args: ()))
 )
 (fn
   temp-dir
-  ((capability capability))
+  ()
   str
-  (do
-    (wasm import: (import "vibra_v1" "system_temp_dir") args: ((arg capability)))
-  )
+  (do (wasm import: (import "vibra_v1" "system_temp_dir") args: ()))
 )

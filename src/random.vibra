@@ -1,13 +1,7 @@
 (import bytes-lib "./bytes.vibra")
-(def capability (capability random))
 (fn
   bytes
-  ((input uint64) (capability capability))
+  ((input uint64))
   bytes-lib.bytes
-  (do
-    (wasm
-      import: (import "vibra_v1" "random_bytes")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "random_bytes") args: ((arg input))))
 )

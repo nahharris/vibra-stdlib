@@ -92,8 +92,6 @@
     )
   )
 )
-(def connect-capability (capability net-connect))
-(def listen-capability (capability net-listen))
 (def address (newtype str))
 (def tcp-stream (handle read-write))
 (def tcp-listener (handle read))
@@ -147,36 +145,21 @@
 )
 (fn
   resolve
-  ((input str) (capability connect-capability))
+  ((input str))
   (result.result (array address) net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_resolve")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "net_resolve") args: ((arg input))))
 )
 (fn
   connect
-  ((input address) (capability connect-capability))
+  ((input address))
   (result.result tcp-stream net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_connect")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "net_connect") args: ((arg input))))
 )
 (fn
   listen
-  ((input address) (capability listen-capability))
+  ((input address))
   (result.result tcp-listener net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_listen")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "net_listen") args: ((arg input))))
 )
 (fn
   accept
@@ -232,39 +215,29 @@
 )
 (fn
   udp-bind
-  ((input address) (capability listen-capability))
+  ((input address))
   (result.result udp-socket net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_udp_bind")
-      args: ((arg input) (arg capability))
-    )
-  )
+  (do (wasm import: (import "vibra_v1" "net_udp_bind") args: ((arg input))))
 )
 (fn
   udp-connect
-  ((socket udp-socket) (target address) (capability connect-capability))
+  ((socket udp-socket) (target address))
   (result.result void net-error)
   (do
     (wasm
       import: (import "vibra_v1" "net_udp_connect")
-      args: ((arg socket) (arg target) (arg capability))
+      args: ((arg socket) (arg target))
     )
   )
 )
 (fn
   udp-send-to
-  (
-    (socket udp-socket)
-    (data bytes-lib.bytes)
-    (target address)
-    (capability connect-capability)
-  )
+  ((socket udp-socket) (data bytes-lib.bytes) (target address))
   (result.result uint64 net-error)
   (do
     (wasm
       import: (import "vibra_v1" "net_udp_send_to")
-      args: ((arg socket) (arg data) (arg target) (arg capability))
+      args: ((arg socket) (arg data) (arg target))
     )
   )
 )
