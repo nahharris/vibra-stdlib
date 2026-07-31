@@ -175,7 +175,7 @@
 )
 (def
   read-file
-  (handle read)
+  (handle @read)
   impls: (
     (impl
       readable
@@ -231,7 +231,7 @@
 )
 (def
   write-file
-  (handle write)
+  (handle @write)
   impls: (
     (impl
       writable
@@ -287,7 +287,7 @@
 )
 (def
   append-file
-  (handle write)
+  (handle @write)
   impls: (
     (impl
       writable
@@ -364,7 +364,7 @@
 )
 (def
   read-write-file
-  (handle read-write)
+  (handle @read-write)
   impls: (
     (impl
       readable
