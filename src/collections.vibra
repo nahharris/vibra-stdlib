@@ -7,143 +7,97 @@
     (limit-exceeded void)
   )
 )
-(def array (array t) where: ((t)))
-(def string-map (map str v) where: ((v)))
-(def removed-array (record (values (array t)) (removed t)) where: ((t)))
-(fn
+(def array (array t) where: (t any))
+(def string-map (map str v) where: (v any))
+(def removed-array (record (values (array t)) (removed t)) where: (t any))
+(defn
   array-len
-  ((values (array t)))
+  (values (array t))
   uint64
-  (do (wasm import: (import "vibra_v1" "array_len") args: ((arg values))))
-  where: ((t))
+  (wasm "vibra_v1" "array_len" values)
+  where: (t any)
 )
-(fn
+(defn
   array-get
-  ((values (array t)) (index uint64))
+  (values (array t) index uint64)
   (option.option t)
-  (do
-    (wasm import: (import "vibra_v1" "array_get") args: ((arg values) (arg index)))
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_get" values index)
+  where: (t any)
 )
-(fn
+(defn
   array-set
-  ((values (array t)) (index uint64) (value t))
+  (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_set")
-      args: ((arg values) (arg index) (arg value))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_set" values index value)
+  where: (t any)
 )
-(fn
+(defn
   array-slice
-  ((values (array t)) (start uint64) (end uint64))
+  (values (array t) start uint64 end uint64)
   (result.result (array t) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_slice")
-      args: ((arg values) (arg start) (arg end))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_slice" values start end)
+  where: (t any)
 )
-(fn
+(defn
   array-append
-  ((values (array t)) (value t))
+  (values (array t) value t)
   (result.result (array t) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_append")
-      args: ((arg values) (arg value))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_append" values value)
+  where: (t any)
 )
-(fn
+(defn
   array-insert
-  ((values (array t)) (index uint64) (value t))
+  (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_insert")
-      args: ((arg values) (arg index) (arg value))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_insert" values index value)
+  where: (t any)
 )
-(fn
+(defn
   array-remove
-  ((values (array t)) (index uint64))
+  (values (array t) index uint64)
   (result.result (removed-array t) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_remove")
-      args: ((arg values) (arg index))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_remove" values index)
+  where: (t any)
 )
-(fn
+(defn
   array-contains
-  ((values (array t)) (value t))
+  (values (array t) value t)
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "array_contains")
-      args: ((arg values) (arg value))
-    )
-  )
-  where: ((t))
+  (wasm "vibra_v1" "array_contains" values value)
+  where: (t any)
 )
-(fn
+(defn
   map-len
-  ((values (map str v)))
+  (values (map str v))
   uint64
-  (do (wasm import: (import "vibra_v1" "map_len") args: ((arg values))))
-  where: ((v))
+  (wasm "vibra_v1" "map_len" values)
+  where: (v any)
 )
-(fn
+(defn
   map-get
-  ((values (map str v)) (key str))
+  (values (map str v) key str)
   (option.option v)
-  (do
-    (wasm import: (import "vibra_v1" "map_get") args: ((arg values) (arg key)))
-  )
-  where: ((v))
+  (wasm "vibra_v1" "map_get" values key)
+  where: (v any)
 )
-(fn
+(defn
   map-insert
-  ((values (map str v)) (key str) (value v))
+  (values (map str v) key str value v)
   (result.result (map str v) collection-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "map_insert")
-      args: ((arg values) (arg key) (arg value))
-    )
-  )
-  where: ((v))
+  (wasm "vibra_v1" "map_insert" values key value)
+  where: (v any)
 )
-(fn
+(defn
   map-remove
-  ((values (map str v)) (key str))
+  (values (map str v) key str)
   (option.option (map str v))
-  (do
-    (wasm import: (import "vibra_v1" "map_remove") args: ((arg values) (arg key)))
-  )
-  where: ((v))
+  (wasm "vibra_v1" "map_remove" values key)
+  where: (v any)
 )
-(fn
+(defn
   map-contains-key
-  ((values (map str v)) (key str))
+  (values (map str v) key str)
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "map_contains_key")
-      args: ((arg values) (arg key))
-    )
-  )
-  where: ((v))
+  (wasm "vibra_v1" "map_contains_key" values key)
+  where: (v any)
 )

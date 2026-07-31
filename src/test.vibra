@@ -1,56 +1,26 @@
-(fn
-  assert
-  ((input bool))
-  void
-  (do (wasm import: (import "vibra_test" "assert") args: ((arg input))))
-)
-(fn
-  fail
-  ((input str))
-  void
-  (do (wasm import: (import "vibra_test" "fail") args: ((arg input))))
-)
-(fn
+(defn assert (input bool) void (wasm "vibra_test" "assert" input))
+(defn fail (input str) void (wasm "vibra_test" "fail" input))
+(defn
   assert-eq-bool
-  ((actual bool) (expected bool))
+  (actual bool expected bool)
   void
-  (do
-    (wasm
-      import: (import "vibra_test" "assert-eq-bool")
-      args: ((arg actual) (arg expected))
-    )
-  )
+  (wasm "vibra_test" "assert-eq-bool" actual expected)
 )
-(fn
+(defn
   assert-eq-int
-  ((actual int64) (expected int64))
+  (actual int64 expected int64)
   void
-  (do
-    (wasm
-      import: (import "vibra_test" "assert-eq-int")
-      args: ((arg actual) (arg expected))
-    )
-  )
+  (wasm "vibra_test" "assert-eq-int" actual expected)
 )
-(fn
+(defn
   assert-eq-float
-  ((actual float64) (expected float64))
+  (actual float64 expected float64)
   void
-  (do
-    (wasm
-      import: (import "vibra_test" "assert-eq-float")
-      args: ((arg actual) (arg expected))
-    )
-  )
+  (wasm "vibra_test" "assert-eq-float" actual expected)
 )
-(fn
+(defn
   assert-eq-str
-  ((actual str) (expected str))
+  (actual str expected str)
   void
-  (do
-    (wasm
-      import: (import "vibra_test" "assert-eq-str")
-      args: ((arg actual) (arg expected))
-    )
-  )
+  (wasm "vibra_test" "assert-eq-str" actual expected)
 )

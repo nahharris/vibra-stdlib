@@ -2,56 +2,29 @@
 (def duration (newtype uint64))
 (def instant (newtype uint64))
 (def time-error (enum (overflow void) (invalid-order void)))
-(fn
+(defn
   milliseconds
-  ((value uint64))
+  (value uint64)
   duration
-  (do
-    (wasm
-      import: (import "vibra_v1" "clock_duration_from_millis")
-      args: ((arg value))
-    )
-  )
+  (wasm "vibra_v1" "clock_duration_from_millis" value)
 )
-(fn
-  now-unix-millis
-  ()
-  uint64
-  (do (wasm import: (import "vibra_v1" "clock_now_unix_millis") args: ()))
-)
-(fn
-  monotonic-now
-  ()
-  instant
-  (do (wasm import: (import "vibra_v1" "clock_monotonic_millis") args: ()))
-)
-(fn
+(defn now-unix-millis () uint64 (wasm "vibra_v1" "clock_now_unix_millis"))
+(defn monotonic-now () instant (wasm "vibra_v1" "clock_monotonic_millis"))
+(defn
   duration-add
-  ((left duration) (right duration))
+  (left duration right duration)
   (result.result duration time-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "clock_duration_add")
-      args: ((arg left) (arg right))
-    )
-  )
+  (wasm "vibra_v1" "clock_duration_add" left right)
 )
-(fn
+(defn
   duration-between
-  ((earlier instant) (later instant))
+  (earlier instant later instant)
   (result.result duration time-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "clock_duration_between")
-      args: ((arg earlier) (arg later))
-    )
-  )
+  (wasm "vibra_v1" "clock_duration_between" earlier later)
 )
-(fn
+(defn
   sleep
-  ((duration duration))
+  (duration duration)
   void
-  (do
-    (wasm import: (import "vibra_v1" "clock_sleep_millis") args: ((arg duration)))
-  )
+  (wasm "vibra_v1" "clock_sleep_millis" duration)
 )

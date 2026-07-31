@@ -1,2 +1,2 @@
-(def display (interface (display (fn-type (self) str))))
-(def debug (interface (debug (fn-type (self) str))))
+(def display (interface (display (fn-type (self self) str))))
+(def debug (interface (debug (fn-type (self self) str))))

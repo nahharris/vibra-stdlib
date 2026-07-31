@@ -1,124 +1,72 @@
 (import option "./option.vibra")
 (import result "./result.vibra")
 (def text-error (enum (empty-pattern void) (limit-exceeded void)))
-(fn
-  scalar-len
-  ((value str))
-  uint64
-  (do (wasm import: (import "vibra_v1" "str_scalar_len") args: ((arg value))))
-)
-(fn
-  byte-len
-  ((value str))
-  uint64
-  (do (wasm import: (import "vibra_v1" "str_byte_len") args: ((arg value))))
-)
-(fn
-  is-empty
-  ((value str))
-  bool
-  (do (wasm import: (import "vibra_v1" "str_is_empty") args: ((arg value))))
-)
-(fn
+(defn scalar-len (value str) uint64 (wasm "vibra_v1" "str_scalar_len" value))
+(defn byte-len (value str) uint64 (wasm "vibra_v1" "str_byte_len" value))
+(defn is-empty (value str) bool (wasm "vibra_v1" "str_is_empty" value))
+(defn
   contains
-  ((value str) (needle str))
+  (value str needle str)
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_contains")
-      args: ((arg value) (arg needle))
-    )
-  )
+  (wasm "vibra_v1" "str_contains" value needle)
 )
-(fn
+(defn
   starts-with
-  ((value str) (prefix str))
+  (value str prefix str)
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_starts_with")
-      args: ((arg value) (arg prefix))
-    )
-  )
+  (wasm "vibra_v1" "str_starts_with" value prefix)
 )
-(fn
+(defn
   ends-with
-  ((value str) (suffix str))
+  (value str suffix str)
   bool
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_ends_with")
-      args: ((arg value) (arg suffix))
-    )
-  )
+  (wasm "vibra_v1" "str_ends_with" value suffix)
 )
-(fn
+(defn
   find
-  ((value str) (needle str))
+  (value str needle str)
   (option.option uint64)
-  (do
-    (wasm import: (import "vibra_v1" "str_find") args: ((arg value) (arg needle)))
-  )
+  (wasm "vibra_v1" "str_find" value needle)
 )
-(fn
+(defn
   scalar-at
-  ((value str) (index uint64))
+  (value str index uint64)
   (option.option str)
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_scalar_at")
-      args: ((arg value) (arg index))
-    )
-  )
+  (wasm "vibra_v1" "str_scalar_at" value index)
 )
-(fn
+(defn
   split
-  ((value str) (separator str))
+  (value str separator str)
   (result.result (array str) text-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_split")
-      args: ((arg value) (arg separator))
-    )
-  )
+  (wasm "vibra_v1" "str_split" value separator)
 )
-(fn
+(defn
   trim
-  ((value str))
+  (value str)
   (result.result str text-error)
-  (do (wasm import: (import "vibra_v1" "str_trim") args: ((arg value))))
+  (wasm "vibra_v1" "str_trim" value)
 )
-(fn
+(defn
   replace
-  ((value str) (from str) (to str))
+  (value str from str to str)
   (result.result str text-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_replace")
-      args: ((arg value) (arg from) (arg to))
-    )
-  )
+  (wasm "vibra_v1" "str_replace" value from to)
 )
-(fn
+(defn
   join
-  ((values (array str)) (separator str))
+  (values (array str) separator str)
   (result.result str text-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "str_join")
-      args: ((arg values) (arg separator))
-    )
-  )
+  (wasm "vibra_v1" "str_join" values separator)
 )
-(fn
+(defn
   lowercase
-  ((value str))
+  (value str)
   (result.result str text-error)
-  (do (wasm import: (import "vibra_v1" "str_lowercase") args: ((arg value))))
+  (wasm "vibra_v1" "str_lowercase" value)
 )
-(fn
+(defn
   uppercase
-  ((value str))
+  (value str)
   (result.result str text-error)
-  (do (wasm import: (import "vibra_v1" "str_uppercase") args: ((arg value))))
+  (wasm "vibra_v1" "str_uppercase" value)
 )

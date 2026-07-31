@@ -8,79 +8,43 @@
   bytes
   (newtype (array uint8))
   defs: (
-    (fn
-      len
-      ((self self))
-      uint64
-      (do (wasm import: (import "vibra_v1" "bytes_len") args: ((arg self))))
-    )
-    (fn
+    (defn len (self self) uint64 (wasm "vibra_v1" "bytes_len" self))
+    (defn
       slice
-      ((self self) (start uint64) (end uint64))
+      (self self start uint64 end uint64)
       self
-      (do
-        (wasm
-          import: (import "vibra_v1" "bytes_slice")
-          args: ((arg self) (arg start) (arg end))
-        )
-      )
+      (wasm "vibra_v1" "bytes_slice" self start end)
     )
-    (fn
-      from-str
-      ((input str))
-      self
-      (do
-        (wasm import: (import "vibra_v1" "bytes_from_str") args: ((arg input)))
-      )
-    )
-    (fn
+    (defn from-str (input str) self (wasm "vibra_v1" "bytes_from_str" input))
+    (defn
       decode-utf8
-      ((self self))
+      (self self)
       (result.result str bytes-error)
-      (do
-        (wasm import: (import "vibra_v1" "bytes_decode_utf8") args: ((arg self)))
-      )
+      (wasm "vibra_v1" "bytes_decode_utf8" self)
     )
-    (fn
+    (defn
       get
-      ((self self) (index uint64))
+      (self self index uint64)
       (option.option uint8)
-      (do
-        (wasm
-          import: (import "vibra_v1" "bytes_get")
-          args: ((arg self) (arg index))
-        )
-      )
+      (wasm "vibra_v1" "bytes_get" self index)
     )
-    (fn
+    (defn
       concat
-      ((self self) (other self))
+      (self self other self)
       (result.result self bytes-error)
-      (do
-        (wasm
-          import: (import "vibra_v1" "bytes_concat")
-          args: ((arg self) (arg other))
-        )
-      )
+      (wasm "vibra_v1" "bytes_concat" self other)
     )
-    (fn
+    (defn
       find
-      ((self self) (needle self))
+      (self self needle self)
       (option.option uint64)
-      (do
-        (wasm
-          import: (import "vibra_v1" "bytes_find")
-          args: ((arg self) (arg needle))
-        )
-      )
+      (wasm "vibra_v1" "bytes_find" self needle)
     )
-    (fn
+    (defn
       from-array
-      ((values (array uint8)))
+      (values (array uint8))
       (result.result self bytes-error)
-      (do
-        (wasm import: (import "vibra_v1" "bytes_from_array") args: ((arg values)))
-      )
+      (wasm "vibra_v1" "bytes_from_array" values)
     )
   )
 )

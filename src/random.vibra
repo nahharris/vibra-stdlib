@@ -1,7 +1,2 @@
 (import bytes-lib "./bytes.vibra")
-(fn
-  bytes
-  ((input uint64))
-  bytes-lib.bytes
-  (do (wasm import: (import "vibra_v1" "random_bytes") args: ((arg input))))
-)
+(defn bytes (input uint64) bytes-lib.bytes (wasm "vibra_v1" "random_bytes" input))

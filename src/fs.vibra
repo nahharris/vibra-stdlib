@@ -7,48 +7,36 @@
   path
   (newtype str)
   defs: (
-    (fn
-      new
-      ((input str))
-      self
-      (do (wasm import: (import "vibra_v1" "path_new") args: ((arg input))))
-    )
-    (fn
+    (defn new (input str) self (wasm "vibra_v1" "path_new" input))
+    (defn
       join
-      ((self self) (segment str))
+      (self self segment str)
       self
-      (do
-        (wasm
-          import: (import "vibra_v1" "path_join")
-          args: ((arg self) (arg segment))
-        )
-      )
+      (wasm "vibra_v1" "path_join" self segment)
     )
-    (fn
+    (defn
       parent
-      ((self self))
+      (self self)
       (option.option self)
-      (do (wasm import: (import "vibra_v1" "path_parent") args: ((arg self))))
+      (wasm "vibra_v1" "path_parent" self)
     )
-    (fn
+    (defn
       extension
-      ((self self))
+      (self self)
       (option.option str)
-      (do (wasm import: (import "vibra_v1" "path_extension") args: ((arg self))))
+      (wasm "vibra_v1" "path_extension" self)
     )
-    (fn
+    (defn
       file-name
-      ((self self))
+      (self self)
       (option.option str)
-      (do (wasm import: (import "vibra_v1" "path_file_name") args: ((arg self))))
+      (wasm "vibra_v1" "path_file_name" self)
     )
-    (fn
+    (defn
       components
-      ((self self))
+      (self self)
       (result.result (array str) fs-error)
-      (do
-        (wasm import: (import "vibra_v1" "path_components") args: ((arg self)))
-      )
+      (wasm "vibra_v1" "path_components" self)
     )
   )
 )
@@ -74,41 +62,27 @@
         (method
           kind
           (fn
-            kind
-            ((self self))
+            (self self)
             error-lib.error-kind
             (do
               (match
                 self
-                (case
-                  (fs-error.not-found)
-                  (do (return (error-lib.error-kind.not-found)))
-                )
-                (case
-                  (fs-error.permission-denied)
-                  (do (return (error-lib.error-kind.permission-denied)))
-                )
-                (case
-                  (fs-error.already-exists)
-                  (do (return (error-lib.error-kind.already-exists)))
-                )
-                (case
-                  (fs-error.invalid-path)
-                  (do (return (error-lib.error-kind.invalid-input)))
-                )
-                (case
-                  (fs-error.resource-closed)
-                  (do (return (error-lib.error-kind.resource-closed)))
-                )
-                (case
-                  (fs-error.too-many-open-files)
-                  (do (return (error-lib.error-kind.resource-exhausted)))
-                )
-                (case
-                  (fs-error.limit-exceeded)
-                  (do (return (error-lib.error-kind.resource-exhausted)))
-                )
-                (case _ (do (return (error-lib.error-kind.io))))
+                (fs-error.not-found)
+                (do (return (error-lib.error-kind.not-found)))
+                (fs-error.permission-denied)
+                (do (return (error-lib.error-kind.permission-denied)))
+                (fs-error.already-exists)
+                (do (return (error-lib.error-kind.already-exists)))
+                (fs-error.invalid-path)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (fs-error.resource-closed)
+                (do (return (error-lib.error-kind.resource-closed)))
+                (fs-error.too-many-open-files)
+                (do (return (error-lib.error-kind.resource-exhausted)))
+                (fs-error.limit-exceeded)
+                (do (return (error-lib.error-kind.resource-exhausted)))
+                _
+                (do (return (error-lib.error-kind.io)))
               )
             )
           )
@@ -116,14 +90,15 @@
         (method
           display
           (fn
-            display
-            ((self self))
+            (self self)
             str
             (do
               (match
                 self
-                (case (fs-error.io (bind message)) (do (return message)))
-                (case _ (do (return "filesystem operation failed")))
+                (fs-error.io (bind message))
+                (do (return message))
+                _
+                (do (return "filesystem operation failed"))
               )
             )
           )
@@ -131,8 +106,7 @@
         (method
           context
           (fn
-            context
-            ((self self))
+            (self self)
             (option.option error-lib.context)
             (do
               (return
@@ -152,11 +126,11 @@
     )
   )
 )
-(fn
+(defn
   error-kind
-  ((input fs-error))
+  (input fs-error)
   error-lib.error-kind
-  (do (return (error.error.kind input)))
+  (return (error.error.kind input))
 )
 (def
   directory-entry
@@ -165,33 +139,40 @@
 (def
   readable
   (interface
-    (read-string (fn-type (self) (result.result str fs-error)))
-    (read-bytes (fn-type (self) (result.result bytes-lib.bytes fs-error)))
+    (read-string (fn-type (self self) (result.result str fs-error)))
+    (read-bytes (fn-type (self self) (result.result bytes-lib.bytes fs-error)))
     (read-bytes-up-to
-      (fn-type (self uint64) (result.result bytes-lib.bytes fs-error))
+      (fn-type (self self arg-1 uint64) (result.result bytes-lib.bytes fs-error))
     )
-    (read-line (fn-type (self) (result.result str fs-error)))
+    (read-line (fn-type (self self) (result.result str fs-error)))
   )
 )
 (def
   writable
   (interface
-    (write-string (fn-type (self str) (result.result void fs-error)))
-    (write-bytes (fn-type (self bytes-lib.bytes) (result.result void fs-error)))
-    (write-bytes-some
-      (fn-type (self bytes-lib.bytes) (result.result uint64 fs-error))
+    (write-string (fn-type (self self arg-1 str) (result.result void fs-error)))
+    (write-bytes
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error))
     )
-    (flush (fn-type (self) (result.result void fs-error)))
+    (write-bytes-some
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result uint64 fs-error))
+    )
+    (flush (fn-type (self self) (result.result void fs-error)))
   )
 )
 (def
   appendable
   (interface
-    (append-string (fn-type (self str) (result.result void fs-error)))
-    (append-bytes (fn-type (self bytes-lib.bytes) (result.result void fs-error)))
+    (append-string (fn-type (self self arg-1 str) (result.result void fs-error)))
+    (append-bytes
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error))
+    )
   )
 )
-(def closeable (interface (close (fn-type (self) (result.result void fs-error)))))
+(def
+  closeable
+  (interface (close (fn-type (self self) (result.result void fs-error))))
+)
 (def
   read-file
   (handle read)
@@ -202,46 +183,33 @@
         (method
           read-string
           (fn
-            read-string
-            ((self self))
+            (self self)
             (result.result str fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_read") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_read" self))
           )
         )
         (method
           read-bytes
           (fn
-            read-bytes
-            ((self self))
+            (self self)
             (result.result bytes-lib.bytes fs-error)
-            (do
-              (wasm import: (import "vibra_v1" "fd_read_bytes") args: ((arg self)))
-            )
+            (do (wasm "vibra_v1" "fd_read_bytes" self))
           )
         )
         (method
           read-bytes-up-to
           (fn
-            read-bytes-up-to
-            ((self self) (limit uint64))
+            (self self limit uint64)
             (result.result bytes-lib.bytes fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_read_bytes_up_to")
-                args: ((arg self) (arg limit))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
           )
         )
         (method
           read-line
           (fn
-            read-line
-            ((self self))
+            (self self)
             (result.result str fs-error)
-            (do
-              (wasm import: (import "vibra_v1" "fd_read_line") args: ((arg self)))
-            )
+            (do (wasm "vibra_v1" "fd_read_line" self))
           )
         )
       )
@@ -252,10 +220,9 @@
         (method
           close
           (fn
-            close
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_close" self))
           )
         )
       )
@@ -272,52 +239,33 @@
         (method
           write-string
           (fn
-            write-string
-            ((self self) (s str))
+            (self self s str)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write")
-                args: ((arg self) (arg s))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write" self s))
           )
         )
         (method
           write-bytes
           (fn
-            write-bytes
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes" self b))
           )
         )
         (method
           write-bytes-some
           (fn
-            write-bytes-some
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes_some")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
           )
         )
         (method
           flush
           (fn
-            flush
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_sync" self))
           )
         )
       )
@@ -328,10 +276,9 @@
         (method
           close
           (fn
-            close
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_close" self))
           )
         )
       )
@@ -348,52 +295,33 @@
         (method
           write-string
           (fn
-            write-string
-            ((self self) (s str))
+            (self self s str)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write")
-                args: ((arg self) (arg s))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write" self s))
           )
         )
         (method
           write-bytes
           (fn
-            write-bytes
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes" self b))
           )
         )
         (method
           write-bytes-some
           (fn
-            write-bytes-some
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes_some")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
           )
         )
         (method
           flush
           (fn
-            flush
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_sync" self))
           )
         )
       )
@@ -404,29 +332,17 @@
         (method
           append-string
           (fn
-            append-string
-            ((self self) (s str))
+            (self self s str)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write")
-                args: ((arg self) (arg s))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write" self s))
           )
         )
         (method
           append-bytes
           (fn
-            append-bytes
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes" self b))
           )
         )
       )
@@ -437,10 +353,9 @@
         (method
           close
           (fn
-            close
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_close" self))
           )
         )
       )
@@ -457,46 +372,33 @@
         (method
           read-string
           (fn
-            read-string
-            ((self self))
+            (self self)
             (result.result str fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_read") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_read" self))
           )
         )
         (method
           read-bytes
           (fn
-            read-bytes
-            ((self self))
+            (self self)
             (result.result bytes-lib.bytes fs-error)
-            (do
-              (wasm import: (import "vibra_v1" "fd_read_bytes") args: ((arg self)))
-            )
+            (do (wasm "vibra_v1" "fd_read_bytes" self))
           )
         )
         (method
           read-bytes-up-to
           (fn
-            read-bytes-up-to
-            ((self self) (limit uint64))
+            (self self limit uint64)
             (result.result bytes-lib.bytes fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_read_bytes_up_to")
-                args: ((arg self) (arg limit))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
           )
         )
         (method
           read-line
           (fn
-            read-line
-            ((self self))
+            (self self)
             (result.result str fs-error)
-            (do
-              (wasm import: (import "vibra_v1" "fd_read_line") args: ((arg self)))
-            )
+            (do (wasm "vibra_v1" "fd_read_line" self))
           )
         )
       )
@@ -507,52 +409,33 @@
         (method
           write-string
           (fn
-            write-string
-            ((self self) (s str))
+            (self self s str)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write")
-                args: ((arg self) (arg s))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write" self s))
           )
         )
         (method
           write-bytes
           (fn
-            write-bytes
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result void fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes" self b))
           )
         )
         (method
           write-bytes-some
           (fn
-            write-bytes-some
-            ((self self) (b bytes-lib.bytes))
+            (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
-            (do
-              (wasm
-                import: (import "vibra_v1" "fd_write_bytes_some")
-                args: ((arg self) (arg b))
-              )
-            )
+            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
           )
         )
         (method
           flush
           (fn
-            flush
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_sync") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_sync" self))
           )
         )
       )
@@ -563,153 +446,115 @@
         (method
           close
           (fn
-            close
-            ((self self))
+            (self self)
             (result.result void fs-error)
-            (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg self))))
+            (do (wasm "vibra_v1" "fd_close" self))
           )
         )
       )
     )
   )
 )
-(fn
+(defn
   open-read
-  ((input path))
+  (input path)
   (result.result read-file fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_open_read") args: ((arg input))))
+  (wasm "vibra_v1" "fs_open_read" input)
 )
-(fn
+(defn
   open-write
-  ((input path))
+  (input path)
   (result.result write-file fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_open_write") args: ((arg input))))
+  (wasm "vibra_v1" "fs_open_write" input)
 )
-(fn
+(defn
   open-append
-  ((input path))
+  (input path)
   (result.result append-file fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_open_append") args: ((arg input))))
+  (wasm "vibra_v1" "fs_open_append" input)
 )
-(fn
+(defn
   open-read-write
-  ((input path))
+  (input path)
   (result.result read-write-file fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_open_read_write") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "fs_open_read_write" input)
 )
-(fn
+(defn
   read-to-string
-  ((input path))
+  (input path)
   (result.result str fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_read_to_string") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "fs_read_to_string" input)
 )
-(fn
+(defn
   write-string-all
-  ((input path) (s str))
+  (input path s str)
   (result.result void fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_write_string_all")
-      args: ((arg input) (arg s))
-    )
-  )
+  (wasm "vibra_v1" "fs_write_string_all" input s)
 )
-(fn
+(defn
   append-string
-  ((input path) (s str))
+  (input path s str)
   (result.result void fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_append_string")
-      args: ((arg input) (arg s))
-    )
-  )
+  (wasm "vibra_v1" "fs_append_string" input s)
 )
-(fn
-  exists
-  ((input path))
-  bool
-  (do (wasm import: (import "vibra_v1" "fs_exists") args: ((arg input))))
-)
-(fn
+(defn exists (input path) bool (wasm "vibra_v1" "fs_exists" input))
+(defn
   create-dir-all
-  ((input path))
+  (input path)
   (result.result void fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_create_dir_all") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "fs_create_dir_all" input)
 )
-(fn
+(defn
   remove-file
-  ((input path))
+  (input path)
   (result.result void fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_remove_file") args: ((arg input))))
+  (wasm "vibra_v1" "fs_remove_file" input)
 )
-(fn
+(defn
   remove-dir
-  ((input path))
+  (input path)
   (result.result void fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_remove_dir") args: ((arg input))))
+  (wasm "vibra_v1" "fs_remove_dir" input)
 )
-(fn
+(defn
   read-dir
-  ((input path))
+  (input path)
   (result.result (array path) fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_read_dir") args: ((arg input))))
+  (wasm "vibra_v1" "fs_read_dir" input)
 )
-(fn
+(defn
   metadata
-  ((input path))
+  (input path)
   (result.result str fs-error)
-  (do (wasm import: (import "vibra_v1" "fs_metadata") args: ((arg input))))
+  (wasm "vibra_v1" "fs_metadata" input)
 )
-(fn
+(defn
   canonicalize
-  ((input path))
+  (input path)
   (result.result path fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_canonicalize") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "fs_canonicalize" input)
 )
-(fn
+(defn
   read-dir-entries
-  ((input path))
+  (input path)
   (result.result (array directory-entry) fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_read_dir_entries")
-      args: ((arg input))
-    )
-  )
+  (wasm "vibra_v1" "fs_read_dir_entries" input)
 )
-(fn
+(defn
   open-write-options
-  ((input path) (create bool) (create-new bool) (truncate bool))
+  (input path create bool create-new bool truncate bool)
   (result.result write-file fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fs_open_write_options")
-      args: ((arg input) (arg create) (arg create-new) (arg truncate))
-    )
-  )
+  (wasm "vibra_v1" "fs_open_write_options" input create create-new truncate)
 )
-(fn
+(defn
   rename
-  ((input path) (to path))
+  (input path to path)
   (result.result void fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_rename") args: ((arg input) (arg to)))
-  )
+  (wasm "vibra_v1" "fs_rename" input to)
 )
-(fn
+(defn
   copy
-  ((input path) (to path))
+  (input path to path)
   (result.result void fs-error)
-  (do
-    (wasm import: (import "vibra_v1" "fs_copy") args: ((arg input) (arg to)))
-  )
+  (wasm "vibra_v1" "fs_copy" input to)
 )
