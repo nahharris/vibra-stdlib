@@ -144,7 +144,7 @@
     (stderr bytes-lib.bytes)
   )
 )
-(def child (handle process))
+(def child (handle @process))
 (def
   command
   (record

@@ -28,3 +28,4 @@
 (defn format-uint64 (value uint64) str (wasm "vibra_v1" "format_uint64" value))
 (defn format-float64 (value float64) str (wasm "vibra_v1" "format_float64" value))
 (defn format-bool (value bool) str (wasm "vibra_v1" "format_bool" value))
+(defn format-atom (value atom) str (wasm "vibra_v1" "format_atom" value))

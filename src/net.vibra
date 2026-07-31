@@ -82,9 +82,9 @@
   )
 )
 (def address (newtype str))
-(def tcp-stream (handle read-write))
-(def tcp-listener (handle read))
-(def udp-socket (handle read-write))
+(def tcp-stream (handle @read-write))
+(def tcp-listener (handle @read))
+(def udp-socket (handle @read-write))
 (defn
   stream-read
   (stream tcp-stream limit uint64)
