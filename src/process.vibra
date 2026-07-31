@@ -23,41 +23,27 @@
         (method
           kind
           (fn
-            kind
-            ((self self))
+            (self self)
             error-lib.error-kind
             (do
               (match
                 self
-                (case
-                  (process-error.permission-denied)
-                  (do (return (error-lib.error-kind.permission-denied)))
-                )
-                (case
-                  (process-error.not-found)
-                  (do (return (error-lib.error-kind.not-found)))
-                )
-                (case
-                  (process-error.invalid-input)
-                  (do (return (error-lib.error-kind.invalid-input)))
-                )
-                (case
-                  (process-error.resource-closed)
-                  (do (return (error-lib.error-kind.resource-closed)))
-                )
-                (case
-                  (process-error.resource-exhausted)
-                  (do (return (error-lib.error-kind.resource-exhausted)))
-                )
-                (case
-                  (process-error.unavailable)
-                  (do (return (error-lib.error-kind.unavailable)))
-                )
-                (case
-                  (process-error.unsupported _)
-                  (do (return (error-lib.error-kind.unsupported)))
-                )
-                (case (process-error.io _) (do (return (error-lib.error-kind.io))))
+                (process-error.permission-denied)
+                (do (return (error-lib.error-kind.permission-denied)))
+                (process-error.not-found)
+                (do (return (error-lib.error-kind.not-found)))
+                (process-error.invalid-input)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (process-error.resource-closed)
+                (do (return (error-lib.error-kind.resource-closed)))
+                (process-error.resource-exhausted)
+                (do (return (error-lib.error-kind.resource-exhausted)))
+                (process-error.unavailable)
+                (do (return (error-lib.error-kind.unavailable)))
+                (process-error.unsupported _)
+                (do (return (error-lib.error-kind.unsupported)))
+                (process-error.io _)
+                (do (return (error-lib.error-kind.io)))
               )
             )
           )
@@ -65,38 +51,27 @@
         (method
           display
           (fn
-            display
-            ((self self))
+            (self self)
             str
             (do
               (match
                 self
-                (case
-                  (process-error.permission-denied)
-                  (do (return "process permission denied"))
-                )
-                (case (process-error.not-found) (do (return "executable not found")))
-                (case
-                  (process-error.invalid-input)
-                  (do (return "invalid process input"))
-                )
-                (case
-                  (process-error.resource-closed)
-                  (do (return "child already waited or closed"))
-                )
-                (case
-                  (process-error.resource-exhausted)
-                  (do (return "process resource limit exceeded"))
-                )
-                (case
-                  (process-error.unavailable)
-                  (do (return "child pipe unavailable"))
-                )
-                (case
-                  (process-error.unsupported (bind message))
-                  (do (return message))
-                )
-                (case (process-error.io (bind message)) (do (return message)))
+                (process-error.permission-denied)
+                (do (return "process permission denied"))
+                (process-error.not-found)
+                (do (return "executable not found"))
+                (process-error.invalid-input)
+                (do (return "invalid process input"))
+                (process-error.resource-closed)
+                (do (return "child already waited or closed"))
+                (process-error.resource-exhausted)
+                (do (return "process resource limit exceeded"))
+                (process-error.unavailable)
+                (do (return "child pipe unavailable"))
+                (process-error.unsupported (bind message))
+                (do (return message))
+                (process-error.io (bind message))
+                (do (return message))
               )
             )
           )
@@ -104,53 +79,46 @@
         (method
           context
           (fn
-            context
-            ((self self))
+            (self self)
             (option.option error-lib.context)
             (do
               (match
                 self
-                (case
-                  (process-error.unsupported (bind message))
-                  (do
-                    (return
-                      (option.option.some
-                        (record
-                          (kind (error-lib.error-kind.unsupported))
-                          (operation "process")
-                          (message message)
-                          (source (option.option.some message))
-                        )
+                (process-error.unsupported (bind message))
+                (do
+                  (return
+                    (option.option.some
+                      (record
+                        (kind (error-lib.error-kind.unsupported))
+                        (operation "process")
+                        (message message)
+                        (source (option.option.some message))
                       )
                     )
                   )
                 )
-                (case
-                  (process-error.io (bind message))
-                  (do
-                    (return
-                      (option.option.some
-                        (record
-                          (kind (error-lib.error-kind.io))
-                          (operation "process")
-                          (message message)
-                          (source (option.option.some message))
-                        )
+                (process-error.io (bind message))
+                (do
+                  (return
+                    (option.option.some
+                      (record
+                        (kind (error-lib.error-kind.io))
+                        (operation "process")
+                        (message message)
+                        (source (option.option.some message))
                       )
                     )
                   )
                 )
-                (case
-                  _
-                  (do
-                    (return
-                      (option.option.some
-                        (record
-                          (kind (error-lib.error-kind.other))
-                          (operation "process")
-                          (message "process operation failed")
-                          (source (option.option.some "process operation failed"))
-                        )
+                _
+                (do
+                  (return
+                    (option.option.some
+                      (record
+                        (kind (error-lib.error-kind.other))
+                        (operation "process")
+                        (message "process operation failed")
+                        (source (option.option.some "process operation failed"))
                       )
                     )
                   )
@@ -187,51 +155,45 @@
     (stdio stdio-policy)
   )
 )
-(fn
+(defn
   run
-  ((input command))
+  (input command)
   (result.result output process-error)
-  (do (wasm import: (import "vibra_v1" "process_run") args: ((arg input))))
+  (wasm "vibra_v1" "process_run" input)
 )
-(fn
+(defn
   spawn
-  ((input command))
+  (input command)
   (result.result child process-error)
-  (do (wasm import: (import "vibra_v1" "process_spawn") args: ((arg input))))
+  (wasm "vibra_v1" "process_spawn" input)
 )
-(fn
+(defn
   wait
-  ((input child))
+  (input child)
   (result.result output process-error)
-  (do (wasm import: (import "vibra_v1" "process_wait") args: ((arg input))))
+  (wasm "vibra_v1" "process_wait" input)
 )
-(fn
+(defn
   kill
-  ((input child))
+  (input child)
   (result.result void process-error)
-  (do (wasm import: (import "vibra_v1" "process_kill") args: ((arg input))))
+  (wasm "vibra_v1" "process_kill" input)
 )
-(fn
+(defn
   stdin
-  ((input child))
+  (input child)
   (result.result fs.write-file process-error)
-  (do
-    (wasm import: (import "vibra_v1" "process_child_stdin") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "process_child_stdin" input)
 )
-(fn
+(defn
   stdout
-  ((input child))
+  (input child)
   (result.result fs.read-file process-error)
-  (do
-    (wasm import: (import "vibra_v1" "process_child_stdout") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "process_child_stdout" input)
 )
-(fn
+(defn
   stderr
-  ((input child))
+  (input child)
   (result.result fs.read-file process-error)
-  (do
-    (wasm import: (import "vibra_v1" "process_child_stderr") args: ((arg input)))
-  )
+  (wasm "vibra_v1" "process_child_stderr" input)
 )

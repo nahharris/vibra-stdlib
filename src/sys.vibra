@@ -4,33 +4,18 @@
   location-error
   (enum (not-found void) (permission-denied void) (invalid-path void) (io str))
 )
-(fn
-  info
-  ()
-  info-record
-  (do (wasm import: (import "vibra_v1" "system_info") args: ()))
-)
-(fn
-  args
-  ()
-  (array str)
-  (do (wasm import: (import "vibra_v1" "system_args") args: ()))
-)
-(fn
+(defn info () info-record (wasm "vibra_v1" "system_info"))
+(defn args () (array str) (wasm "vibra_v1" "system_args"))
+(defn
   current-dir
   ()
   (result.result str location-error)
-  (do (wasm import: (import "vibra_v1" "system_current_dir") args: ()))
+  (wasm "vibra_v1" "system_current_dir")
 )
-(fn
+(defn
   executable
   ()
   (result.result str location-error)
-  (do (wasm import: (import "vibra_v1" "system_executable") args: ()))
+  (wasm "vibra_v1" "system_executable")
 )
-(fn
-  temp-dir
-  ()
-  str
-  (do (wasm import: (import "vibra_v1" "system_temp_dir") args: ()))
-)
+(defn temp-dir () str (wasm "vibra_v1" "system_temp_dir"))

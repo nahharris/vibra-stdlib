@@ -1,72 +1,53 @@
 (import fs "./fs.vibra")
 (import result "./result.vibra")
-(fn
-  stdin
-  ()
-  fs.read-file
-  (do (wasm import: (import "vibra_v1" "stdin_open") args: ()))
-)
-(fn
-  stdout
-  ()
-  fs.write-file
-  (do (wasm import: (import "vibra_v1" "stdout_open") args: ()))
-)
-(fn
-  stderr
-  ()
-  fs.write-file
-  (do (wasm import: (import "vibra_v1" "stderr_open") args: ()))
-)
-(fn
+(defn stdin () fs.read-file (wasm "vibra_v1" "stdin_open"))
+(defn stdout () fs.write-file (wasm "vibra_v1" "stdout_open"))
+(defn stderr () fs.write-file (wasm "vibra_v1" "stderr_open"))
+(defn
   print
-  ((input str))
+  (input str)
   (result.result void fs.fs-error)
-  (do
-    (let out (io.stdout))
-    (let result (fs.writable.write-string out input))
-    (return result)
-  )
+  (let out (io.stdout))
+  (let result (fs.writable.write-string out input))
+  (return result)
 )
-(fn
+(defn
   println
-  ((input str))
+  (input str)
   (result.result void fs.fs-error)
-  (do (let first (io.print input)) (let second (io.print "\n")) (return second))
+  (let first (io.print input))
+  (let second (io.print "\n"))
+  (return second)
 )
-(fn
+(defn
   eprint
-  ((input str))
+  (input str)
   (result.result void fs.fs-error)
-  (do
-    (let err (io.stderr))
-    (let result (fs.writable.write-string err input))
-    (return result)
-  )
+  (let err (io.stderr))
+  (let result (fs.writable.write-string err input))
+  (return result)
 )
-(fn
+(defn
   eprintln
-  ((input str))
+  (input str)
   (result.result void fs.fs-error)
-  (do
-    (let first (io.eprint input))
-    (let second (io.eprint "\n"))
-    (return second)
-  )
+  (let first (io.eprint input))
+  (let second (io.eprint "\n"))
+  (return second)
 )
-(fn
+(defn
   readln
   ()
   (result.result str fs.fs-error)
-  (do
-    (let input (io.stdin))
-    (let result (fs.readable.read-string input))
-    (return result)
-  )
+  (let input (io.stdin))
+  (let result (fs.readable.read-string input))
+  (return result)
 )
-(fn
+(defn
   flush
   ()
   (result.result void fs.fs-error)
-  (do (let out (io.stdout)) (let result (fs.writable.flush out)) (return result))
+  (let out (io.stdout))
+  (let result (fs.writable.flush out))
+  (return result)
 )

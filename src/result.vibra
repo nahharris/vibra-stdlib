@@ -1,110 +1,107 @@
 (import option "./option.vibra")
-(def result (enum (err e) (ok t)) where: ((t) (e)))
-(fn
+(def result (enum (err e) (ok t)) where: (t any e any))
+(defn
   from-ok
-  ((input t))
+  (input t)
   (result t e)
-  (do (return (result.ok input)))
-  where: ((t) (e))
+  (return (result.ok input))
+  where: (t any e any)
 )
-(fn
+(defn
   from-err
-  ((input e))
+  (input e)
   (result t e)
-  (do (return (result.err input)))
-  where: ((t) (e))
+  (return (result.err input))
+  where: (t any e any)
 )
-(fn
+(defn
   is-ok
-  ((input (result t e)))
+  (input (result t e))
   bool
-  (do
-    (match
-      input
-      (case (result.ok (bind ignored-value)) (do (return true)))
-      (case (result.err (bind ignored-error)) (do (return false)))
-    )
+  (match
+    input
+    (result.ok (bind ignored-value))
+    (do (return true))
+    (result.err (bind ignored-error))
+    (do (return false))
   )
-  where: ((t) (e))
+  where: (t any e any)
 )
-(fn
+(defn
   is-err
-  ((input (result t e)))
+  (input (result t e))
   bool
-  (do
-    (match
-      input
-      (case (result.ok (bind ignored-value)) (do (return false)))
-      (case (result.err (bind ignored-error)) (do (return true)))
-    )
+  (match
+    input
+    (result.ok (bind ignored-value))
+    (do (return false))
+    (result.err (bind ignored-error))
+    (do (return true))
   )
-  where: ((t) (e))
+  where: (t any e any)
 )
-(fn
+(defn
   unwrap-or
-  ((input (result t e)) (default t))
+  (input (result t e) default t)
   t
-  (do
-    (match
-      input
-      (case (result.ok (bind value)) (do (return value)))
-      (case (result.err (bind ignored-error)) (do (return default)))
-    )
+  (match
+    input
+    (result.ok (bind value))
+    (do (return value))
+    (result.err (bind ignored-error))
+    (do (return default))
   )
-  where: ((t) (e))
+  where: (t any e any)
 )
-(fn
+(defn
   into-ok-option
-  ((input (result t e)))
+  (input (result t e))
   (option.option t)
-  (do
-    (match
-      input
-      (case (result.ok (bind value)) (do (return (option.from-value t value))))
-      (case
-        (result.err (bind ignored-error))
-        (do (return (option.empty t false)))
-      )
-    )
+  (match
+    input
+    (result.ok (bind value))
+    (do (return (option.from-value t value)))
+    (result.err (bind ignored-error))
+    (do (return (option.empty t false)))
   )
-  where: ((t) (e))
+  where: (t any e any)
 )
-(fn
+(defn
   into-err-option
-  ((input (result t e)))
+  (input (result t e))
   (option.option e)
-  (do
-    (match
-      input
-      (case (result.ok (bind ignored-value)) (do (return (option.empty e false))))
-      (case (result.err (bind error)) (do (return (option.from-value e error))))
-    )
+  (match
+    input
+    (result.ok (bind ignored-value))
+    (do (return (option.empty e false)))
+    (result.err (bind error))
+    (do (return (option.from-value e error)))
   )
-  where: ((t) (e))
+  where: (t any e any)
 )
-(fn
+(defn
   and
-  ((input (result t e)) (next (result u e)))
+  (input (result t e) next (result u e))
   (result u e)
-  (do
-    (match
-      input
-      (case (result.ok (bind ignored-value)) (do (return next)))
-      (case (result.err (bind error)) (do (return (result.from-err u e error))))
-    )
+  (match
+    input
+    (result.ok (bind ignored-value))
+    (do (return next))
+    (result.err (bind error))
+    (do (return (result.from-err u e error)))
   )
-  where: ((t) (u) (e))
+  where: (t any u any e any)
 )
-(fn
+(defn
   or
-  ((input (result t e)) (fallback (result t f)))
+  (input (result t e) fallback (result t f))
   (result t f)
-  (do
-    (match
-      input
-      (case (result.ok (bind value)) (do (return (result.from-ok t f value))))
-      (case (result.err (bind ignored-error)) (do (return fallback)))
-    )
+  (match
+    input
+    (result.ok (bind value))
+    (do (return (result.from-ok t f value)))
+    (result.err (bind ignored-error))
+    (do (return fallback))
   )
-  where: ((t) (e) (f))
+  where: (t any e any f any)
 )

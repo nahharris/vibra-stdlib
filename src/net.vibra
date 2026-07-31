@@ -33,46 +33,35 @@
         (method
           kind
           (fn
-            kind
-            ((self self))
+            (self self)
             error-lib.error-kind
             (do
               (match
                 self
-                (case
-                  (net-error.permission-denied)
-                  (do (return (error-lib.error-kind.permission-denied)))
-                )
-                (case
-                  (net-error.invalid-address _)
-                  (do (return (error-lib.error-kind.invalid-input)))
-                )
-                (case
-                  (net-error.invalid-input _)
-                  (do (return (error-lib.error-kind.invalid-input)))
-                )
-                (case
-                  (net-error.resource-closed)
-                  (do (return (error-lib.error-kind.resource-closed)))
-                )
-                (case
-                  (net-error.resource-limit _)
-                  (do (return (error-lib.error-kind.resource-exhausted)))
-                )
-                (case _ (do (return (error-lib.error-kind.io))))
+                (net-error.permission-denied)
+                (do (return (error-lib.error-kind.permission-denied)))
+                (net-error.invalid-address _)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (net-error.invalid-input _)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (net-error.resource-closed)
+                (do (return (error-lib.error-kind.resource-closed)))
+                (net-error.resource-limit _)
+                (do (return (error-lib.error-kind.resource-exhausted)))
+                _
+                (do (return (error-lib.error-kind.io)))
               )
             )
           )
         )
         (method
           display
-          (fn display ((self self)) str (do (return "network operation failed")))
+          (fn (self self) str (do (return "network operation failed")))
         )
         (method
           context
           (fn
-            context
-            ((self self))
+            (self self)
             (option.option error-lib.context)
             (do
               (return
@@ -96,159 +85,118 @@
 (def tcp-stream (handle read-write))
 (def tcp-listener (handle read))
 (def udp-socket (handle read-write))
-(fn
+(defn
   stream-read
-  ((stream tcp-stream) (limit uint64))
+  (stream tcp-stream limit uint64)
   (result.result bytes-lib.bytes fs.fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fd_read_bytes_up_to")
-      args: ((arg stream) (arg limit))
-    )
-  )
+  (wasm "vibra_v1" "fd_read_bytes_up_to" stream limit)
 )
-(fn
+(defn
   stream-write
-  ((stream tcp-stream) (data bytes-lib.bytes))
+  (stream tcp-stream data bytes-lib.bytes)
   (result.result void fs.fs-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "fd_write_bytes")
-      args: ((arg stream) (arg data))
-    )
-  )
+  (wasm "vibra_v1" "fd_write_bytes" stream data)
 )
-(fn
+(defn
   close-stream
-  ((stream tcp-stream))
+  (stream tcp-stream)
   (result.result void fs.fs-error)
-  (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg stream))))
+  (wasm "vibra_v1" "fd_close" stream)
 )
-(fn
+(defn
   close-listener
-  ((listener tcp-listener))
+  (listener tcp-listener)
   (result.result void fs.fs-error)
-  (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg listener))))
+  (wasm "vibra_v1" "fd_close" listener)
 )
-(fn
+(defn
   close-udp
-  ((socket udp-socket))
+  (socket udp-socket)
   (result.result void fs.fs-error)
-  (do (wasm import: (import "vibra_v1" "fd_close") args: ((arg socket))))
+  (wasm "vibra_v1" "fd_close" socket)
 )
 (def datagram (record (data bytes-lib.bytes) (from address)))
-(fn
+(defn
   parse-address
-  ((input str))
+  (input str)
   (result.result address net-error)
-  (do (wasm import: (import "vibra_v1" "net_address_parse") args: ((arg input))))
+  (wasm "vibra_v1" "net_address_parse" input)
 )
-(fn
+(defn
   resolve
-  ((input str))
+  (input str)
   (result.result (array address) net-error)
-  (do (wasm import: (import "vibra_v1" "net_resolve") args: ((arg input))))
+  (wasm "vibra_v1" "net_resolve" input)
 )
-(fn
+(defn
   connect
-  ((input address))
+  (input address)
   (result.result tcp-stream net-error)
-  (do (wasm import: (import "vibra_v1" "net_connect") args: ((arg input))))
+  (wasm "vibra_v1" "net_connect" input)
 )
-(fn
+(defn
   listen
-  ((input address))
+  (input address)
   (result.result tcp-listener net-error)
-  (do (wasm import: (import "vibra_v1" "net_listen") args: ((arg input))))
+  (wasm "vibra_v1" "net_listen" input)
 )
-(fn
+(defn
   accept
-  ((listener tcp-listener))
+  (listener tcp-listener)
   (result.result tcp-stream net-error)
-  (do (wasm import: (import "vibra_v1" "net_accept") args: ((arg listener))))
+  (wasm "vibra_v1" "net_accept" listener)
 )
-(fn
+(defn
   stream-local-address
-  ((resource tcp-stream))
+  (resource tcp-stream)
   (result.result address net-error)
-  (do
-    (wasm import: (import "vibra_v1" "net_local_address") args: ((arg resource)))
-  )
+  (wasm "vibra_v1" "net_local_address" resource)
 )
-(fn
+(defn
   listener-local-address
-  ((resource tcp-listener))
+  (resource tcp-listener)
   (result.result address net-error)
-  (do
-    (wasm import: (import "vibra_v1" "net_local_address") args: ((arg resource)))
-  )
+  (wasm "vibra_v1" "net_local_address" resource)
 )
-(fn
+(defn
   udp-local-address
-  ((resource udp-socket))
+  (resource udp-socket)
   (result.result address net-error)
-  (do
-    (wasm import: (import "vibra_v1" "net_local_address") args: ((arg resource)))
-  )
+  (wasm "vibra_v1" "net_local_address" resource)
 )
-(fn
+(defn
   set-deadline
-  ((stream tcp-stream) (duration time.duration))
+  (stream tcp-stream duration time.duration)
   (result.result void net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_set_deadline")
-      args: ((arg stream) (arg duration))
-    )
-  )
+  (wasm "vibra_v1" "net_set_deadline" stream duration)
 )
-(fn
+(defn
   shutdown
-  ((stream tcp-stream) (direction str))
+  (stream tcp-stream direction str)
   (result.result void net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_shutdown")
-      args: ((arg stream) (arg direction))
-    )
-  )
+  (wasm "vibra_v1" "net_shutdown" stream direction)
 )
-(fn
+(defn
   udp-bind
-  ((input address))
+  (input address)
   (result.result udp-socket net-error)
-  (do (wasm import: (import "vibra_v1" "net_udp_bind") args: ((arg input))))
+  (wasm "vibra_v1" "net_udp_bind" input)
 )
-(fn
+(defn
   udp-connect
-  ((socket udp-socket) (target address))
+  (socket udp-socket target address)
   (result.result void net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_udp_connect")
-      args: ((arg socket) (arg target))
-    )
-  )
+  (wasm "vibra_v1" "net_udp_connect" socket target)
 )
-(fn
+(defn
   udp-send-to
-  ((socket udp-socket) (data bytes-lib.bytes) (target address))
+  (socket udp-socket data bytes-lib.bytes target address)
   (result.result uint64 net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_udp_send_to")
-      args: ((arg socket) (arg data) (arg target))
-    )
-  )
+  (wasm "vibra_v1" "net_udp_send_to" socket data target)
 )
-(fn
+(defn
   udp-receive-from
-  ((socket udp-socket) (limit uint64))
+  (socket udp-socket limit uint64)
   (result.result datagram net-error)
-  (do
-    (wasm
-      import: (import "vibra_v1" "net_udp_recv_from")
-      args: ((arg socket) (arg limit))
-    )
-  )
+  (wasm "vibra_v1" "net_udp_recv_from" socket limit)
 )

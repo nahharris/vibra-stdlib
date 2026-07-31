@@ -1,74 +1,68 @@
-(def option (enum (some t) (none void)) where: ((t)))
-(fn
-  from-value
-  ((input t))
-  (option t)
-  (do (return (option.some input)))
-  where: ((t))
-)
-(fn empty ((ignored bool)) (option t) (do (return (option.none))) where: ((t)))
-(fn
+(def option (enum (some t) (none void)) where: (t any))
+(defn from-value (input t) (option t) (return (option.some input)) where: (t any))
+(defn empty (ignored bool) (option t) (return (option.none)) where: (t any))
+(defn
   is-some
-  ((input (option t)))
+  (input (option t))
   bool
-  (do
-    (match
-      input
-      (case (option.some (bind ignored-value)) (do (return true)))
-      (case (option.none) (do (return false)))
-    )
+  (match
+    input
+    (option.some (bind ignored-value))
+    (do (return true))
+    (option.none)
+    (do (return false))
   )
-  where: ((t))
+  where: (t any)
 )
-(fn
+(defn
   is-none
-  ((input (option t)))
+  (input (option t))
   bool
-  (do
-    (match
-      input
-      (case (option.some (bind ignored-value)) (do (return false)))
-      (case (option.none) (do (return true)))
-    )
+  (match
+    input
+    (option.some (bind ignored-value))
+    (do (return false))
+    (option.none)
+    (do (return true))
   )
-  where: ((t))
+  where: (t any)
 )
-(fn
+(defn
   unwrap-or
-  ((input (option t)) (default t))
+  (input (option t) default t)
   t
-  (do
-    (match
-      input
-      (case (option.some (bind value)) (do (return value)))
-      (case (option.none) (do (return default)))
-    )
+  (match
+    input
+    (option.some (bind value))
+    (do (return value))
+    (option.none)
+    (do (return default))
   )
-  where: ((t))
+  where: (t any)
 )
-(fn
+(defn
   and
-  ((input (option t)) (next (option u)))
+  (input (option t) next (option u))
   (option u)
-  (do
-    (match
-      input
-      (case (option.some (bind ignored-value)) (do (return next)))
-      (case (option.none) (do (return (option.empty u false))))
-    )
+  (match
+    input
+    (option.some (bind ignored-value))
+    (do (return next))
+    (option.none)
+    (do (return (option.empty u false)))
   )
-  where: ((t) (u))
+  where: (t any u any)
 )
-(fn
+(defn
   or
-  ((input (option t)) (fallback (option t)))
+  (input (option t) fallback (option t))
   (option t)
-  (do
-    (match
-      input
-      (case (option.some (bind value)) (do (return (option.some value))))
-      (case (option.none) (do (return fallback)))
-    )
+  (match
+    input
+    (option.some (bind value))
+    (do (return (option.some value)))
+    (option.none)
+    (do (return fallback))
   )
-  where: ((t))
+  where: (t any)
 )

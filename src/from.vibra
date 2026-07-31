@@ -1,1 +1,1 @@
-(def from (interface (from (fn-type (t) self))) where: ((t)))
+(def from (interface (from (fn-type (arg-0 t) self))) where: (t any))
