@@ -4,6 +4,7 @@
 (import option "./option.vibra")
 (import time "./time.vibra")
 (import fs "./fs.vibra")
+(import effects "./effects.vibra")
 (def
   net-error
   (enum
@@ -90,30 +91,35 @@
   (stream tcp-stream limit uint64)
   (result.result bytes-lib.bytes fs.fs-error)
   (wasm "vibra_v1" "fd_read_bytes_up_to" stream limit)
+  effects: (effects.io-read)
 )
 (defn
   stream-write
   (stream tcp-stream data bytes-lib.bytes)
   (result.result void fs.fs-error)
   (wasm "vibra_v1" "fd_write_bytes" stream data)
+  effects: (effects.io-write)
 )
 (defn
   close-stream
   (stream tcp-stream)
   (result.result void fs.fs-error)
   (wasm "vibra_v1" "fd_close" stream)
+  effects: (effects.io-write)
 )
 (defn
   close-listener
   (listener tcp-listener)
   (result.result void fs.fs-error)
   (wasm "vibra_v1" "fd_close" listener)
+  effects: (effects.io-write)
 )
 (defn
   close-udp
   (socket udp-socket)
   (result.result void fs.fs-error)
   (wasm "vibra_v1" "fd_close" socket)
+  effects: (effects.io-write)
 )
 (def datagram (record (data bytes-lib.bytes) (from address)))
 (defn
@@ -127,24 +133,28 @@
   (input str)
   (result.result (array address) net-error)
   (wasm "vibra_v1" "net_resolve" input)
+  effects: (effects.net-connect)
 )
 (defn
   connect
   (input address)
   (result.result tcp-stream net-error)
   (wasm "vibra_v1" "net_connect" input)
+  effects: (effects.net-connect)
 )
 (defn
   listen
   (input address)
   (result.result tcp-listener net-error)
   (wasm "vibra_v1" "net_listen" input)
+  effects: (effects.net-listen)
 )
 (defn
   accept
   (listener tcp-listener)
   (result.result tcp-stream net-error)
   (wasm "vibra_v1" "net_accept" listener)
+  effects: (effects.net-listen)
 )
 (defn
   stream-local-address
@@ -175,28 +185,33 @@
   (stream tcp-stream direction str)
   (result.result void net-error)
   (wasm "vibra_v1" "net_shutdown" stream direction)
+  effects: (effects.net-send)
 )
 (defn
   udp-bind
   (input address)
   (result.result udp-socket net-error)
   (wasm "vibra_v1" "net_udp_bind" input)
+  effects: (effects.net-listen)
 )
 (defn
   udp-connect
   (socket udp-socket target address)
   (result.result void net-error)
   (wasm "vibra_v1" "net_udp_connect" socket target)
+  effects: (effects.net-connect)
 )
 (defn
   udp-send-to
   (socket udp-socket data bytes-lib.bytes target address)
   (result.result uint64 net-error)
   (wasm "vibra_v1" "net_udp_send_to" socket data target)
+  effects: (effects.net-send)
 )
 (defn
   udp-receive-from
   (socket udp-socket limit uint64)
   (result.result datagram net-error)
   (wasm "vibra_v1" "net_udp_recv_from" socket limit)
+  effects: (effects.net-receive)
 )

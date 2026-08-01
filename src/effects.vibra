@@ -1,0 +1,34 @@
+(def fs-read (effect @fs @read) doc: "Reads file contents or directory listings.")
+(def
+  fs-write
+  (effect @fs @write)
+  doc: "Creates, modifies, or removes filesystem entries."
+)
+(def
+  fs-metadata
+  (effect @fs @metadata)
+  doc: "Inspects filesystem entries without reading contents."
+)
+(def io-read (effect @io @read) doc: "Reads from an open stream handle.")
+(def io-write (effect @io @write) doc: "Writes to an open stream handle.")
+(def net-connect (effect @net @connect) doc: "Opens an outbound network connection.")
+(def net-listen (effect @net @listen) doc: "Binds or accepts on a network socket.")
+(def net-send (effect @net @send) doc: "Sends data over a network socket.")
+(def net-receive (effect @net @receive) doc: "Receives data from a network socket.")
+(def process-spawn (effect @process @spawn) doc: "Creates a child process.")
+(def process-wait (effect @process @wait) doc: "Awaits a child process.")
+(def process-kill (effect @process @kill) doc: "Terminates a child process.")
+(def env-read (effect @env @read) doc: "Reads process environment variables.")
+(def env-write (effect @env @write) doc: "Modifies process environment variables.")
+(def time-now (effect @time @now) doc: "Observes the system or monotonic clock.")
+(def time-sleep (effect @time @sleep) doc: "Yields wall-clock duration.")
+(def
+  sys-info
+  (effect @sys @info)
+  doc: "Inspects host process and system information."
+)
+(def
+  random-generate
+  (effect @random @generate)
+  doc: "Draws from the system entropy source."
+)

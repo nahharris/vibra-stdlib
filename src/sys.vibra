@@ -1,21 +1,30 @@
 (import result "./result.vibra")
+(import effects "./effects.vibra")
 (def info-record (record (operating-system str) (architecture str) (family str)))
 (def
   location-error
   (enum (not-found void) (permission-denied void) (invalid-path void) (io str))
 )
-(defn info () info-record (wasm "vibra_v1" "system_info"))
-(defn args () (array str) (wasm "vibra_v1" "system_args"))
+(defn info () info-record (wasm "vibra_v1" "system_info") effects: (effects.sys-info))
+(defn
+  args
+  ()
+  (array str)
+  (wasm "vibra_v1" "system_args")
+  effects: (effects.sys-info)
+)
 (defn
   current-dir
   ()
   (result.result str location-error)
   (wasm "vibra_v1" "system_current_dir")
+  effects: (effects.sys-info)
 )
 (defn
   executable
   ()
   (result.result str location-error)
   (wasm "vibra_v1" "system_executable")
+  effects: (effects.sys-info)
 )
-(defn temp-dir () str (wasm "vibra_v1" "system_temp_dir"))
+(defn temp-dir () str (wasm "vibra_v1" "system_temp_dir") effects: (effects.sys-info))

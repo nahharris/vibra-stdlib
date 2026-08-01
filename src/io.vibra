@@ -1,8 +1,21 @@
 (import fs "./fs.vibra")
 (import result "./result.vibra")
-(defn stdin () fs.read-file (wasm "vibra_v1" "stdin_open"))
-(defn stdout () fs.write-file (wasm "vibra_v1" "stdout_open"))
-(defn stderr () fs.write-file (wasm "vibra_v1" "stderr_open"))
+(import effects "./effects.vibra")
+(defn stdin () fs.read-file (wasm "vibra_v1" "stdin_open") effects: (effects.io-read))
+(defn
+  stdout
+  ()
+  fs.write-file
+  (wasm "vibra_v1" "stdout_open")
+  effects: (effects.io-write)
+)
+(defn
+  stderr
+  ()
+  fs.write-file
+  (wasm "vibra_v1" "stderr_open")
+  effects: (effects.io-write)
+)
 (defn
   print
   (input str)
