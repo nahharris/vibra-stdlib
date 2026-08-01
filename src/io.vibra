@@ -23,6 +23,7 @@
   (let out (io.stdout))
   (let result (fs.writable.write-string out input))
   (return result)
+  effects: (effects.io-write)
 )
 (defn
   println
@@ -31,6 +32,7 @@
   (let first (io.print input))
   (let second (io.print "\n"))
   (return second)
+  effects: (effects.io-write)
 )
 (defn
   eprint
@@ -39,6 +41,7 @@
   (let err (io.stderr))
   (let result (fs.writable.write-string err input))
   (return result)
+  effects: (effects.io-write)
 )
 (defn
   eprintln
@@ -47,6 +50,7 @@
   (let first (io.eprint input))
   (let second (io.eprint "\n"))
   (return second)
+  effects: (effects.io-write)
 )
 (defn
   readln
@@ -55,6 +59,7 @@
   (let input (io.stdin))
   (let result (fs.readable.read-string input))
   (return result)
+  effects: (effects.io-read)
 )
 (defn
   flush
@@ -63,4 +68,5 @@
   (let out (io.stdout))
   (let result (fs.writable.flush out))
   (return result)
+  effects: (effects.io-write)
 )
