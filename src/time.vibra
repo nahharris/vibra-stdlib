@@ -1,4 +1,5 @@
 (import result "./result.vibra")
+(import effects "./effects.vibra")
 (def duration (newtype uint64))
 (def instant (newtype uint64))
 (def time-error (enum (overflow void) (invalid-order void)))
@@ -8,8 +9,20 @@
   duration
   (wasm "vibra_v1" "clock_duration_from_millis" value)
 )
-(defn now-unix-millis () uint64 (wasm "vibra_v1" "clock_now_unix_millis"))
-(defn monotonic-now () instant (wasm "vibra_v1" "clock_monotonic_millis"))
+(defn
+  now-unix-millis
+  ()
+  uint64
+  (wasm "vibra_v1" "clock_now_unix_millis")
+  effects: (effects.time-now)
+)
+(defn
+  monotonic-now
+  ()
+  instant
+  (wasm "vibra_v1" "clock_monotonic_millis")
+  effects: (effects.time-now)
+)
 (defn
   duration-add
   (left duration right duration)
@@ -27,4 +40,5 @@
   (duration duration)
   void
   (wasm "vibra_v1" "clock_sleep_millis" duration)
+  effects: (effects.time-sleep)
 )

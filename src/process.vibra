@@ -4,6 +4,7 @@
 (import error-lib "./error.vibra")
 (import error "./error.vibra")
 (import option "./option.vibra")
+(import effects "./effects.vibra")
 (def
   process-error
   (enum
@@ -160,24 +161,28 @@
   (input command)
   (result.result output process-error)
   (wasm "vibra_v1" "process_run" input)
+  effects: (effects.process-spawn effects.process-wait)
 )
 (defn
   spawn
   (input command)
   (result.result child process-error)
   (wasm "vibra_v1" "process_spawn" input)
+  effects: (effects.process-spawn)
 )
 (defn
   wait
   (input child)
   (result.result output process-error)
   (wasm "vibra_v1" "process_wait" input)
+  effects: (effects.process-wait)
 )
 (defn
   kill
   (input child)
   (result.result void process-error)
   (wasm "vibra_v1" "process_kill" input)
+  effects: (effects.process-kill)
 )
 (defn
   stdin

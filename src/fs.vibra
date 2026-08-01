@@ -3,6 +3,7 @@
 (import option "./option.vibra")
 (import error-lib "./error.vibra")
 (import error "./error.vibra")
+(import effects "./effects.vibra")
 (def
   path
   (newtype str)
@@ -186,6 +187,7 @@
             (self self)
             (result.result str fs-error)
             (do (wasm "vibra_v1" "fd_read" self))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -194,6 +196,7 @@
             (self self)
             (result.result bytes-lib.bytes fs-error)
             (do (wasm "vibra_v1" "fd_read_bytes" self))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -202,6 +205,7 @@
             (self self limit uint64)
             (result.result bytes-lib.bytes fs-error)
             (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -210,6 +214,7 @@
             (self self)
             (result.result str fs-error)
             (do (wasm "vibra_v1" "fd_read_line" self))
+            effects: (effects.io-read)
           )
         )
       )
@@ -223,6 +228,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_close" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -242,6 +248,7 @@
             (self self s str)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write" self s))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -250,6 +257,7 @@
             (self self b bytes-lib.bytes)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -258,6 +266,7 @@
             (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -266,6 +275,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_sync" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -279,6 +289,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_close" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -298,6 +309,7 @@
             (self self s str)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write" self s))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -306,6 +318,7 @@
             (self self b bytes-lib.bytes)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -314,6 +327,7 @@
             (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -322,6 +336,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_sync" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -335,6 +350,7 @@
             (self self s str)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write" self s))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -343,6 +359,7 @@
             (self self b bytes-lib.bytes)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes" self b))
+            effects: (effects.io-write)
           )
         )
       )
@@ -356,6 +373,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_close" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -375,6 +393,7 @@
             (self self)
             (result.result str fs-error)
             (do (wasm "vibra_v1" "fd_read" self))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -383,6 +402,7 @@
             (self self)
             (result.result bytes-lib.bytes fs-error)
             (do (wasm "vibra_v1" "fd_read_bytes" self))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -391,6 +411,7 @@
             (self self limit uint64)
             (result.result bytes-lib.bytes fs-error)
             (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
+            effects: (effects.io-read)
           )
         )
         (method
@@ -399,6 +420,7 @@
             (self self)
             (result.result str fs-error)
             (do (wasm "vibra_v1" "fd_read_line" self))
+            effects: (effects.io-read)
           )
         )
       )
@@ -412,6 +434,7 @@
             (self self s str)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write" self s))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -420,6 +443,7 @@
             (self self b bytes-lib.bytes)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -428,6 +452,7 @@
             (self self b bytes-lib.bytes)
             (result.result uint64 fs-error)
             (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
+            effects: (effects.io-write)
           )
         )
         (method
@@ -436,6 +461,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_sync" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -449,6 +475,7 @@
             (self self)
             (result.result void fs-error)
             (do (wasm "vibra_v1" "fd_close" self))
+            effects: (effects.io-write)
           )
         )
       )
@@ -460,101 +487,124 @@
   (input path)
   (result.result read-file fs-error)
   (wasm "vibra_v1" "fs_open_read" input)
+  effects: (effects.fs-read)
 )
 (defn
   open-write
   (input path)
   (result.result write-file fs-error)
   (wasm "vibra_v1" "fs_open_write" input)
+  effects: (effects.fs-write)
 )
 (defn
   open-append
   (input path)
   (result.result append-file fs-error)
   (wasm "vibra_v1" "fs_open_append" input)
+  effects: (effects.fs-write)
 )
 (defn
   open-read-write
   (input path)
   (result.result read-write-file fs-error)
   (wasm "vibra_v1" "fs_open_read_write" input)
+  effects: (effects.fs-read effects.fs-write)
 )
 (defn
   read-to-string
   (input path)
   (result.result str fs-error)
   (wasm "vibra_v1" "fs_read_to_string" input)
+  effects: (effects.fs-read)
 )
 (defn
   write-string-all
   (input path s str)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_write_string_all" input s)
+  effects: (effects.fs-write)
 )
 (defn
   append-string
   (input path s str)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_append_string" input s)
+  effects: (effects.fs-write)
 )
-(defn exists (input path) bool (wasm "vibra_v1" "fs_exists" input))
+(defn
+  exists
+  (input path)
+  bool
+  (wasm "vibra_v1" "fs_exists" input)
+  effects: (effects.fs-metadata)
+)
 (defn
   create-dir-all
   (input path)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_create_dir_all" input)
+  effects: (effects.fs-write)
 )
 (defn
   remove-file
   (input path)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_remove_file" input)
+  effects: (effects.fs-write)
 )
 (defn
   remove-dir
   (input path)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_remove_dir" input)
+  effects: (effects.fs-write)
 )
 (defn
   read-dir
   (input path)
   (result.result (array path) fs-error)
   (wasm "vibra_v1" "fs_read_dir" input)
+  effects: (effects.fs-read)
 )
 (defn
   metadata
   (input path)
   (result.result str fs-error)
   (wasm "vibra_v1" "fs_metadata" input)
+  effects: (effects.fs-metadata)
 )
 (defn
   canonicalize
   (input path)
   (result.result path fs-error)
   (wasm "vibra_v1" "fs_canonicalize" input)
+  effects: (effects.fs-metadata)
 )
 (defn
   read-dir-entries
   (input path)
   (result.result (array directory-entry) fs-error)
   (wasm "vibra_v1" "fs_read_dir_entries" input)
+  effects: (effects.fs-read)
 )
 (defn
   open-write-options
   (input path create bool create-new bool truncate bool)
   (result.result write-file fs-error)
   (wasm "vibra_v1" "fs_open_write_options" input create create-new truncate)
+  effects: (effects.fs-write)
 )
 (defn
   rename
   (input path to path)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_rename" input to)
+  effects: (effects.fs-write)
 )
 (defn
   copy
   (input path to path)
   (result.result void fs-error)
   (wasm "vibra_v1" "fs_copy" input to)
+  effects: (effects.fs-read effects.fs-write)
 )
