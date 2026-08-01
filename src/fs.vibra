@@ -140,39 +140,39 @@
 (def
   readable
   (interface
-    (read-string (fn-type (self self) (result.result str fs-error)))
-    (read-bytes (fn-type (self self) (result.result bytes-lib.bytes fs-error)))
+    (read-string (fn-type (self self) (result.result str fs-error) effects: ((effect @io @read))))
+    (read-bytes (fn-type (self self) (result.result bytes-lib.bytes fs-error) effects: ((effect @io @read))))
     (read-bytes-up-to
-      (fn-type (self self arg-1 uint64) (result.result bytes-lib.bytes fs-error))
+      (fn-type (self self arg-1 uint64) (result.result bytes-lib.bytes fs-error) effects: ((effect @io @read)))
     )
-    (read-line (fn-type (self self) (result.result str fs-error)))
+    (read-line (fn-type (self self) (result.result str fs-error) effects: ((effect @io @read))))
   )
 )
 (def
   writable
   (interface
-    (write-string (fn-type (self self arg-1 str) (result.result void fs-error)))
+    (write-string (fn-type (self self arg-1 str) (result.result void fs-error) effects: ((effect @io @write))))
     (write-bytes
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error))
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error) effects: ((effect @io @write)))
     )
     (write-bytes-some
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result uint64 fs-error))
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result uint64 fs-error) effects: ((effect @io @write)))
     )
-    (flush (fn-type (self self) (result.result void fs-error)))
+    (flush (fn-type (self self) (result.result void fs-error) effects: ((effect @io @write))))
   )
 )
 (def
   appendable
   (interface
-    (append-string (fn-type (self self arg-1 str) (result.result void fs-error)))
+    (append-string (fn-type (self self arg-1 str) (result.result void fs-error) effects: ((effect @io @write))))
     (append-bytes
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error))
+      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error) effects: ((effect @io @write)))
     )
   )
 )
 (def
   closeable
-  (interface (close (fn-type (self self) (result.result void fs-error))))
+  (interface (close (fn-type (self self) (result.result void fs-error) effects: ((effect @io @write)))))
 )
 (def
   read-file
