@@ -83,9 +83,13 @@
   )
 )
 (def address (newtype str))
-(def tcp-stream (handle @read-write))
-(def tcp-listener (handle @read))
-(def udp-socket (handle @read-write))
+; Provider-specific endpoint identities. These are intentionally distinct
+; nominal types even though their trusted stream operations widen to the
+; underlying host capability.
+(def tcp-stream (newtype (handle @read-write)))
+(def tcp-listener (newtype (handle @read)))
+(def listener (newtype (handle @read)))
+(def udp-socket (newtype (handle @read-write)))
 (defn
   stream-read
   (stream tcp-stream limit uint64)

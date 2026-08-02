@@ -145,7 +145,11 @@
     (stderr bytes-lib.bytes)
   )
 )
-(def child (handle @process))
+; A child process and each of its pipes have distinct nominal identities.
+(def child (newtype (handle @process)))
+(def child-stdin (newtype (handle @write)))
+(def child-stdout (newtype (handle @read)))
+(def child-stderr (newtype (handle @read)))
 (def
   command
   (record
@@ -187,18 +191,18 @@
 (defn
   stdin
   (input child)
-  (result.result fs.write-file process-error)
+  (result.result child-stdin process-error)
   (wasm "vibra_v1" "process_child_stdin" input)
 )
 (defn
   stdout
   (input child)
-  (result.result fs.read-file process-error)
+  (result.result child-stdout process-error)
   (wasm "vibra_v1" "process_child_stdout" input)
 )
 (defn
   stderr
   (input child)
-  (result.result fs.read-file process-error)
+  (result.result child-stderr process-error)
   (wasm "vibra_v1" "process_child_stderr" input)
 )

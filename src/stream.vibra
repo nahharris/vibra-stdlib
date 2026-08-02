@@ -1,0 +1,282 @@
+(import bytes-lib "./bytes.vibra")
+(import result "./result.vibra")
+(import net "./net.vibra")
+(import time "./time.vibra")
+(import option "./option.vibra")
+(import error-lib "./error.vibra")
+; Shared error envelope for stream data and lifecycle operations. Providers keep
+; their acquisition errors (for example fs-error or net-error) at the boundary.
+(def
+  error
+  (enum
+    (invalid-handle void)
+    (resource-closed void)
+    (end-of-stream void)
+    (would-block void)
+    (timed-out void)
+    (invalid-length void)
+    (io str)
+  )
+  impls: (
+    (impl
+      error-lib.error
+      methods: (
+        (method
+          kind
+          (fn
+            (self self)
+            error-lib.error-kind
+            (do
+              (match
+                self
+                (error.invalid-handle)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (error.resource-closed)
+                (do (return (error-lib.error-kind.resource-closed)))
+                (error.invalid-length)
+                (do (return (error-lib.error-kind.invalid-input)))
+                (error.would-block)
+                (do (return (error-lib.error-kind.unavailable)))
+                (error.timed-out)
+                (do (return (error-lib.error-kind.unavailable)))
+                _
+                (do (return (error-lib.error-kind.io)))
+              )
+            )
+          )
+        )
+        (method
+          display
+          (fn
+            (self self)
+            str
+            (do
+              (match
+                self
+                (error.io (bind message))
+                (do (return message))
+                (error.end-of-stream)
+                (do (return "end of stream"))
+                (error.would-block)
+                (do (return "stream operation would block"))
+                (error.timed-out)
+                (do (return "stream operation timed out"))
+                _
+                (do (return "stream operation failed"))
+              )
+            )
+          )
+        )
+        (method
+          context
+          (fn
+            (self self)
+            (option.option error-lib.context)
+            (do
+              (return
+                (option.option.some
+                  (error-lib.make-context
+                    (error-lib.error-kind.io)
+                    "stream"
+                    "stream operation failed"
+                    (error-lib.no-source)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
+(def
+  readable
+  (interface
+    (string
+      (fn-type (self self) (result.result str error) effects: (stream.read))
+    )
+    (bytes
+      (fn-type
+        (self self)
+        (result.result bytes-lib.bytes error)
+        effects: (stream.read)
+      )
+    )
+    (line (fn-type (self self) (result.result str error) effects: (stream.read)))
+    (bytes-up-to
+      (fn-type
+        (self self limit uint64)
+        (result.result bytes-lib.bytes error)
+        effects: (stream.read)
+      )
+    )
+  )
+)
+(def
+  writable
+  (interface
+    (string
+      (fn-type
+        (self self value str)
+        (result.result void error)
+        effects: (stream.write)
+      )
+    )
+    (bytes
+      (fn-type
+        (self self value bytes-lib.bytes)
+        (result.result void error)
+        effects: (stream.write)
+      )
+    )
+    (bytes-some
+      (fn-type
+        (self self value bytes-lib.bytes)
+        (result.result uint64 error)
+        effects: (stream.write)
+      )
+    )
+  )
+)
+(def
+  flushable
+  (interface
+    (flush
+      (fn-type (self self) (result.result void error) effects: (stream.manage))
+    )
+  )
+)
+(def
+  closeable
+  (interface
+    (close
+      (fn-type (self self) (result.result void error) effects: (stream.manage))
+    )
+  )
+)
+(def
+  deadlineable
+  (interface
+    (deadline
+      (fn-type
+        (self self duration time.duration)
+        (result.result void error)
+        effects: (stream.manage)
+      )
+    )
+  )
+)
+(def
+  shutdownable
+  (interface
+    (shutdown
+      (fn-type
+        (self self direction str)
+        (result.result void error)
+        effects: (stream.manage)
+      )
+    )
+  )
+)
+(def
+  addressable
+  (interface
+    (local-address
+      (fn-type (self self) (result.result str error) effects: (stream.manage))
+    )
+  )
+)
+(deffect
+  read
+  (defn
+    string
+    (resource (handle @read))
+    (result.result str error)
+    (intrinsic @fd-read resource)
+    effects: ()
+  )
+  (defn
+    bytes
+    (resource (handle @read))
+    (result.result bytes-lib.bytes error)
+    (intrinsic @fd-read-bytes resource)
+    effects: ()
+  )
+  (defn
+    line
+    (resource (handle @read))
+    (result.result str error)
+    (intrinsic @fd-read-line resource)
+    effects: ()
+  )
+  (defn
+    bytes-up-to
+    (resource (handle @read) limit uint64)
+    (result.result bytes-lib.bytes error)
+    (intrinsic @fd-read-bytes-up-to resource limit)
+    effects: ()
+  )
+)
+(deffect
+  write
+  (defn
+    string
+    (resource (handle @write) value str)
+    (result.result void error)
+    (intrinsic @fd-write resource value)
+    effects: ()
+  )
+  (defn
+    bytes
+    (resource (handle @write) value bytes-lib.bytes)
+    (result.result void error)
+    (intrinsic @fd-write-bytes resource value)
+    effects: ()
+  )
+  (defn
+    bytes-some
+    (resource (handle @write) value bytes-lib.bytes)
+    (result.result uint64 error)
+    (intrinsic @fd-write-bytes-some resource value)
+    effects: ()
+  )
+)
+(deffect
+  manage
+  (defn
+    flush
+    (resource (handle @write))
+    (result.result void error)
+    (intrinsic @fd-sync resource)
+    effects: ()
+  )
+  (defn
+    close
+    (resource (handle @read-write))
+    (result.result void error)
+    (intrinsic @fd-close resource)
+    effects: ()
+  )
+  (defn
+    deadline
+    (resource net.tcp-stream duration time.duration)
+    (result.result void error)
+    (intrinsic @net-set-deadline resource duration)
+    effects: ()
+  )
+  (defn
+    shutdown
+    (resource net.tcp-stream direction str)
+    (result.result void error)
+    (intrinsic @net-shutdown resource direction)
+    effects: ()
+  )
+  (defn
+    local-address
+    (resource (handle @read-write))
+    (result.result str error)
+    (intrinsic @net-local-address resource)
+    effects: ()
+  )
+)
