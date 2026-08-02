@@ -31,9 +31,9 @@ matching `tests/stdlib-*.vib` coverage there.
 
 ## Source format
 
-All `.vib` modules and `project.vibra` use Vibra's S-expression syntax.
-`manifest.yaml` is not part of the distribution; project metadata lives in
-`project.vibra`.
+All `.vib` files, including `project.vib`, use Vibra's S-expression syntax.
+`manifest.yaml` is not part of the distribution; the `(project ...)` root in
+`project.vib` describes the stdlib project.
 
 ## Collections
 
@@ -54,4 +54,3 @@ contracts without adding implicit interpolation.
 ## License
 
 Licensed under either Apache-2.0 or MIT, at your option.
-
