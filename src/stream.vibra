@@ -253,7 +253,7 @@
   )
   (defn
     close
-    (resource (handle @read-write))
+    (resource (handle @any))
     (result.result void error)
     (intrinsic @fd-close resource)
     effects: ()
@@ -274,7 +274,7 @@
   )
   (defn
     local-address
-    (resource (handle @read-write))
+    (resource (handle @any))
     (result.result str error)
     (intrinsic @net-local-address resource)
     effects: ()

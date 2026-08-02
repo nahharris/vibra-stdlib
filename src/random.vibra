@@ -1,9 +1,11 @@
 (import bytes-lib "./bytes.vibra")
-(import effects "./effects.vibra")
-(defn
-  bytes
-  (input uint64)
-  bytes-lib.bytes
-  (wasm "vibra_v1" "random_bytes" input)
-  effects: (effects.random-generate)
+(deffect
+  generate
+  (defn
+    bytes
+    (input uint64)
+    bytes-lib.bytes
+    (intrinsic @random-bytes input)
+    effects: ()
+  )
 )

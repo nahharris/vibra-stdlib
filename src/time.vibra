@@ -1,5 +1,4 @@
 (import result "./result.vibra")
-(import effects "./effects.vibra")
 (def duration (newtype uint64))
 (def instant (newtype uint64))
 (def time-error (enum (overflow void) (invalid-order void)))
@@ -7,38 +6,26 @@
   milliseconds
   (value uint64)
   duration
-  (wasm "vibra_v1" "clock_duration_from_millis" value)
-)
-(defn
-  now-unix-millis
-  ()
-  uint64
-  (wasm "vibra_v1" "clock_now_unix_millis")
-  effects: (effects.time-now)
-)
-(defn
-  monotonic-now
-  ()
-  instant
-  (wasm "vibra_v1" "clock_monotonic_millis")
-  effects: (effects.time-now)
+  (intrinsic @clock-duration-from-millis value)
 )
 (defn
   duration-add
   (left duration right duration)
   (result.result duration time-error)
-  (wasm "vibra_v1" "clock_duration_add" left right)
+  (intrinsic @clock-duration-add left right)
 )
 (defn
   duration-between
   (earlier instant later instant)
   (result.result duration time-error)
-  (wasm "vibra_v1" "clock_duration_between" earlier later)
+  (intrinsic @clock-duration-between earlier later)
 )
-(defn
+(deffect
+  now
+  (defn unix-millis () uint64 (intrinsic @clock-now-unix-millis) effects: ())
+  (defn monotonic-millis () instant (intrinsic @clock-monotonic-millis) effects: ())
+)
+(deffect
   sleep
-  (duration duration)
-  void
-  (wasm "vibra_v1" "clock_sleep_millis" duration)
-  effects: (effects.time-sleep)
+  (defn for (value duration) void (intrinsic @clock-sleep-millis value) effects: ())
 )

@@ -4,7 +4,6 @@
 (import error-lib "./error.vibra")
 (import error "./error.vibra")
 (import option "./option.vibra")
-(import effects "./effects.vibra")
 (def
   process-error
   (enum
@@ -160,49 +159,68 @@
     (stdio stdio-policy)
   )
 )
+(deffect
+  spawn
+  (defn
+    child
+    (input command)
+    (result.result child process-error)
+    (intrinsic @process-spawn input)
+    effects: ()
+  )
+  (defn
+    stdin
+    (input child)
+    (result.result child-stdin process-error)
+    (intrinsic @process-child-stdin input)
+    effects: ()
+  )
+  (defn
+    stdout
+    (input child)
+    (result.result child-stdout process-error)
+    (intrinsic @process-child-stdout input)
+    effects: ()
+  )
+  (defn
+    stderr
+    (input child)
+    (result.result child-stderr process-error)
+    (intrinsic @process-child-stderr input)
+    effects: ()
+  )
+)
+(deffect
+  wait
+  (defn
+    child
+    (input child)
+    (result.result output process-error)
+    (intrinsic @process-wait input)
+    effects: ()
+  )
+)
+(deffect
+  signal
+  (defn
+    kill
+    (input child)
+    (result.result void process-error)
+    (intrinsic @process-kill input)
+    effects: ()
+  )
+)
 (defn
   run
   (input command)
   (result.result output process-error)
-  (wasm "vibra_v1" "process_run" input)
-  effects: (effects.process-spawn effects.process-wait)
-)
-(defn
-  spawn
-  (input command)
-  (result.result child process-error)
-  (wasm "vibra_v1" "process_spawn" input)
-  effects: (effects.process-spawn)
-)
-(defn
-  wait
-  (input child)
-  (result.result output process-error)
-  (wasm "vibra_v1" "process_wait" input)
-  effects: (effects.process-wait)
-)
-(defn
-  kill
-  (input child)
-  (result.result void process-error)
-  (wasm "vibra_v1" "process_kill" input)
-  effects: (effects.process-kill)
-)
-(defn
-  stdin
-  (input child)
-  (result.result child-stdin process-error)
-  (wasm "vibra_v1" "process_child_stdin" input)
-)
-(defn
-  stdout
-  (input child)
-  (result.result child-stdout process-error)
-  (wasm "vibra_v1" "process_child_stdout" input)
-)
-(defn
-  stderr
-  (input child)
-  (result.result child-stderr process-error)
-  (wasm "vibra_v1" "process_child_stderr" input)
+  (let spawned (process.spawn.child input))
+  (match
+    spawned
+    (result.result.ok (bind child))
+    (do (return (process.wait.child child)))
+    (result.result.err (bind error))
+    (do (return (result.result.err error)))
+  )
+  effects: (process.spawn process.wait)
 )
