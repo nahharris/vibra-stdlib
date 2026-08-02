@@ -1,6 +1,11 @@
 (import fs "./fs.vibra")
 (import result "./result.vibra")
 (import effects "./effects.vibra")
+; Native standard-stream endpoint identities. Legacy functions below keep
+; their historical fs handle aliases until their intrinsic wrappers migrate.
+(def input (newtype (handle @read)))
+(def output (newtype (handle @write)))
+(def error-output (newtype (handle @write)))
 (defn stdin () fs.read-file (wasm "vibra_v1" "stdin_open") effects: (effects.io-read))
 (defn
   stdout

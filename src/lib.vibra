@@ -15,6 +15,7 @@
 (import random "./random.vibra")
 (import result "./result.vibra")
 (import sys "./sys.vibra")
+(import stream "./stream.vibra")
 (import test "./test.vibra")
 (import text "./text.vibra")
 (import time "./time.vibra")

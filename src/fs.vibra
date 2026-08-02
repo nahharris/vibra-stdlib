@@ -127,6 +127,13 @@
     )
   )
 )
+; Native nominal endpoint identities. The legacy read-file/write-file aliases
+; below remain during the migration; only validated deffect intrinsics may
+; mint these host-backed values.
+(def reader (newtype (handle @read)))
+(def writer (newtype (handle @write)))
+(def appender (newtype (handle @write)))
+(def file (newtype (handle @read-write)))
 (defn
   error-kind
   (input fs-error)
@@ -140,39 +147,99 @@
 (def
   readable
   (interface
-    (read-string (fn-type (self self) (result.result str fs-error) effects: ((effect @io @read))))
-    (read-bytes (fn-type (self self) (result.result bytes-lib.bytes fs-error) effects: ((effect @io @read))))
-    (read-bytes-up-to
-      (fn-type (self self arg-1 uint64) (result.result bytes-lib.bytes fs-error) effects: ((effect @io @read)))
+    (read-string
+      (fn-type
+        (self self)
+        (result.result str fs-error)
+        effects: ((effect @io @read))
+      )
     )
-    (read-line (fn-type (self self) (result.result str fs-error) effects: ((effect @io @read))))
+    (read-bytes
+      (fn-type
+        (self self)
+        (result.result bytes-lib.bytes fs-error)
+        effects: ((effect @io @read))
+      )
+    )
+    (read-bytes-up-to
+      (fn-type
+        (self self arg-1 uint64)
+        (result.result bytes-lib.bytes fs-error)
+        effects: ((effect @io @read))
+      )
+    )
+    (read-line
+      (fn-type
+        (self self)
+        (result.result str fs-error)
+        effects: ((effect @io @read))
+      )
+    )
   )
 )
 (def
   writable
   (interface
-    (write-string (fn-type (self self arg-1 str) (result.result void fs-error) effects: ((effect @io @write))))
+    (write-string
+      (fn-type
+        (self self arg-1 str)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
+    )
     (write-bytes
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error) effects: ((effect @io @write)))
+      (fn-type
+        (self self arg-1 bytes-lib.bytes)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
     )
     (write-bytes-some
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result uint64 fs-error) effects: ((effect @io @write)))
+      (fn-type
+        (self self arg-1 bytes-lib.bytes)
+        (result.result uint64 fs-error)
+        effects: ((effect @io @write))
+      )
     )
-    (flush (fn-type (self self) (result.result void fs-error) effects: ((effect @io @write))))
+    (flush
+      (fn-type
+        (self self)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
+    )
   )
 )
 (def
   appendable
   (interface
-    (append-string (fn-type (self self arg-1 str) (result.result void fs-error) effects: ((effect @io @write))))
+    (append-string
+      (fn-type
+        (self self arg-1 str)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
+    )
     (append-bytes
-      (fn-type (self self arg-1 bytes-lib.bytes) (result.result void fs-error) effects: ((effect @io @write)))
+      (fn-type
+        (self self arg-1 bytes-lib.bytes)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
     )
   )
 )
 (def
   closeable
-  (interface (close (fn-type (self self) (result.result void fs-error) effects: ((effect @io @write)))))
+  (interface
+    (close
+      (fn-type
+        (self self)
+        (result.result void fs-error)
+        effects: ((effect @io @write))
+      )
+    )
+  )
 )
 (def
   read-file
