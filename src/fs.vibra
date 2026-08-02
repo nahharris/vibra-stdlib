@@ -3,41 +3,31 @@
 (import option "./option.vibra")
 (import error-lib "./error.vibra")
 (import error "./error.vibra")
-(import effects "./effects.vibra")
+(import stream "./stream.vibra")
 (def
   path
   (newtype str)
   defs: (
-    (defn new (input str) self (wasm "vibra_v1" "path_new" input))
-    (defn
-      join
-      (self self segment str)
-      self
-      (wasm "vibra_v1" "path_join" self segment)
-    )
-    (defn
-      parent
-      (self self)
-      (option.option self)
-      (wasm "vibra_v1" "path_parent" self)
-    )
+    (defn new (input str) self (intrinsic @path-new input))
+    (defn join (self self segment str) self (intrinsic @path-join self segment))
+    (defn parent (self self) (option.option self) (intrinsic @path-parent self))
     (defn
       extension
       (self self)
       (option.option str)
-      (wasm "vibra_v1" "path_extension" self)
+      (intrinsic @path-extension self)
     )
     (defn
       file-name
       (self self)
       (option.option str)
-      (wasm "vibra_v1" "path_file_name" self)
+      (intrinsic @path-file-name self)
     )
     (defn
       components
       (self self)
       (result.result (array str) fs-error)
-      (wasm "vibra_v1" "path_components" self)
+      (intrinsic @path-components self)
     )
   )
 )
@@ -127,551 +117,250 @@
     )
   )
 )
-; Native nominal endpoint identities. The legacy read-file/write-file aliases
-; below remain during the migration; only validated deffect intrinsics may
+; Native nominal endpoint identities. Only validated deffect intrinsics may
 ; mint these host-backed values.
 (def reader (newtype (handle @read)))
 (def writer (newtype (handle @write)))
 (def appender (newtype (handle @write)))
 (def file (newtype (handle @read-write)))
 (defn
+  stream-error
+  (input stream.error)
+  fs-error
+  (match
+    input
+    (stream.error.invalid-handle)
+    (do (return (fs-error.invalid-handle)))
+    (stream.error.resource-closed)
+    (do (return (fs-error.resource-closed)))
+    (stream.error.invalid-length)
+    (do (return (fs-error.limit-exceeded)))
+    (stream.error.io (bind message))
+    (do (return (fs-error.io message)))
+    (stream.error.end-of-stream)
+    (do (return (fs-error.io "end of stream")))
+    (stream.error.would-block)
+    (do (return (fs-error.io "stream operation would block")))
+    (stream.error.timed-out)
+    (do (return (fs-error.io "stream operation timed out")))
+  )
+)
+(defn provider-error (input fs-error) fs-error (return input))
+(defn
+  read-failure
+  (input fs-error)
+  (result.result str fs-error)
+  (return (result.from-err str fs.fs-error input))
+)
+(defn
+  write-failure
+  (input fs-error)
+  (result.result void fs-error)
+  (return (result.from-err void fs.fs-error input))
+)
+(defn
   error-kind
   (input fs-error)
   error-lib.error-kind
   (return (error.error.kind input))
 )
-(def
-  directory-entry
-  (record (path path) (name str) (is-dir bool) (size uint64))
-)
-(def
-  readable
-  (interface
-    (read-string
-      (fn-type
-        (self self)
-        (result.result str fs-error)
-        effects: ((effect @io @read))
+(deffect
+  read
+  (defn
+    open
+    (input path)
+    (result.result reader fs-error)
+    (intrinsic @fs-open-read input)
+    effects: ()
+  )
+  (defn
+    file
+    (input path)
+    (result.result str fs-error)
+    (let opened (read.open input))
+    (match
+      opened
+      (result.result.ok (bind resource))
+      (do
+        (let value (stream.read.string resource))
+        (let ignored (stream.manage.close resource))
+        (match
+          value
+          (result.result.ok (bind text))
+          (do (return (result.result.ok text)))
+          (result.result.err (bind failure))
+          (do (return (fs.read-failure (fs.stream-error failure))))
+        )
       )
+      (result.result.err (bind failure))
+      (do (return (fs.read-failure (fs.provider-error failure))))
     )
-    (read-bytes
-      (fn-type
-        (self self)
-        (result.result bytes-lib.bytes fs-error)
-        effects: ((effect @io @read))
-      )
-    )
-    (read-bytes-up-to
-      (fn-type
-        (self self arg-1 uint64)
-        (result.result bytes-lib.bytes fs-error)
-        effects: ((effect @io @read))
-      )
-    )
-    (read-line
-      (fn-type
-        (self self)
-        (result.result str fs-error)
-        effects: ((effect @io @read))
-      )
-    )
+    effects: (stream.read stream.manage)
   )
 )
-(def
-  writable
-  (interface
-    (write-string
-      (fn-type
-        (self self arg-1 str)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
+(deffect
+  write
+  (defn
+    open
+    (input path)
+    (result.result writer fs-error)
+    (intrinsic @fs-open-write input)
+    effects: ()
+  )
+  (defn
+    open-options
+    (input path create bool create-new bool truncate bool)
+    (result.result writer fs-error)
+    (intrinsic @fs-open-write-options input create create-new truncate)
+    effects: ()
+  )
+  (defn
+    append
+    (input path)
+    (result.result appender fs-error)
+    (intrinsic @fs-open-append input)
+    effects: ()
+  )
+  (defn
+    open-update
+    (input path)
+    (result.result file fs-error)
+    (intrinsic @fs-open-read-write input)
+    effects: (fs.read)
+  )
+  (defn
+    file
+    (input path value str)
+    (result.result void fs-error)
+    (let opened (write.open input))
+    (match
+      opened
+      (result.result.ok (bind resource))
+      (do
+        (let written (stream.write.string resource value))
+        (let ignored (stream.manage.close resource))
+        (match
+          written
+          (result.result.ok)
+          (do (return (result.result.ok)))
+          (result.result.err (bind failure))
+          (do (return (fs.write-failure (fs.stream-error failure))))
+        )
+      )
+      (result.result.err (bind failure))
+      (do (return (fs.write-failure (fs.provider-error failure))))
+    )
+    effects: (stream.write stream.manage)
+  )
+  (defn
+    append-file
+    (input path value str)
+    (result.result void fs-error)
+    (let opened (write.append input))
+    (match
+      opened
+      (result.result.ok (bind resource))
+      (do
+        (let written (stream.write.string resource value))
+        (let ignored (stream.manage.close resource))
+        (match
+          written
+          (result.result.ok)
+          (do (return (result.result.ok)))
+          (result.result.err (bind failure))
+          (do (return (fs.write-failure (fs.stream-error failure))))
+        )
+      )
+      (result.result.err (bind failure))
+      (do (return (fs.write-failure (fs.provider-error failure))))
+    )
+    effects: (stream.write stream.manage)
+  )
+  (defn
+    create-dirs
+    (input path)
+    (result.result void fs-error)
+    (intrinsic @fs-create-dir-all input)
+    effects: ()
+  )
+  (defn
+    remove-file
+    (input path)
+    (result.result void fs-error)
+    (intrinsic @fs-remove-file input)
+    effects: ()
+  )
+  (defn
+    remove-dir
+    (input path)
+    (result.result void fs-error)
+    (intrinsic @fs-remove-dir input)
+    effects: ()
+  )
+  (defn
+    rename
+    (input path to path)
+    (result.result void fs-error)
+    (intrinsic @fs-rename input to)
+    effects: ()
+  )
+  (defn
+    copy
+    (input path to path)
+    (result.result void fs-error)
+    (let source (read.open input))
+    (let target (write.open to))
+    (match
+      source
+      (result.result.err (bind failure))
+      (do (return (fs.write-failure (fs.provider-error failure))))
+      (result.result.ok (bind reader))
+      (match
+        target
+        (result.result.err (bind failure))
+        (do (return (fs.write-failure (fs.provider-error failure))))
+        (result.result.ok (bind writer))
+        (do
+          (let data (stream.read.bytes reader))
+          (match
+            data
+            (result.result.err (bind failure))
+            (do (return (fs.write-failure (fs.stream-error failure))))
+            (result.result.ok (bind bytes))
+            (do
+              (let written (stream.write.bytes writer bytes))
+              (let source-closed (stream.manage.close reader))
+              (let target-closed (stream.manage.close writer))
+              (match
+                written
+                (result.result.ok)
+                (do (return (result.result.ok)))
+                (result.result.err (bind failure))
+                (do (return (fs.write-failure (fs.stream-error failure))))
+              )
+            )
+          )
+        )
       )
     )
-    (write-bytes
-      (fn-type
-        (self self arg-1 bytes-lib.bytes)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
-      )
-    )
-    (write-bytes-some
-      (fn-type
-        (self self arg-1 bytes-lib.bytes)
-        (result.result uint64 fs-error)
-        effects: ((effect @io @write))
-      )
-    )
-    (flush
-      (fn-type
-        (self self)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
-      )
-    )
+    effects: (fs.read stream.read stream.write stream.manage)
   )
 )
-(def
-  appendable
-  (interface
-    (append-string
-      (fn-type
-        (self self arg-1 str)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
-      )
-    )
-    (append-bytes
-      (fn-type
-        (self self arg-1 bytes-lib.bytes)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
-      )
-    )
-  )
-)
-(def
-  closeable
-  (interface
-    (close
-      (fn-type
-        (self self)
-        (result.result void fs-error)
-        effects: ((effect @io @write))
-      )
-    )
-  )
-)
-(def
-  read-file
-  (handle @read)
-  impls: (
-    (impl
-      readable
-      methods: (
-        (method
-          read-string
-          (fn
-            (self self)
-            (result.result str fs-error)
-            (do (wasm "vibra_v1" "fd_read" self))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-bytes
-          (fn
-            (self self)
-            (result.result bytes-lib.bytes fs-error)
-            (do (wasm "vibra_v1" "fd_read_bytes" self))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-bytes-up-to
-          (fn
-            (self self limit uint64)
-            (result.result bytes-lib.bytes fs-error)
-            (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-line
-          (fn
-            (self self)
-            (result.result str fs-error)
-            (do (wasm "vibra_v1" "fd_read_line" self))
-            effects: (effects.io-read)
-          )
-        )
-      )
-    )
-    (impl
-      closeable
-      methods: (
-        (method
-          close
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_close" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-  )
-)
-(def
-  write-file
-  (handle @write)
-  impls: (
-    (impl
-      writable
-      methods: (
-        (method
-          write-string
-          (fn
-            (self self s str)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write" self s))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes-some
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result uint64 fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          flush
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_sync" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-    (impl
-      closeable
-      methods: (
-        (method
-          close
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_close" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-  )
-)
-(def
-  append-file
-  (handle @write)
-  impls: (
-    (impl
-      writable
-      methods: (
-        (method
-          write-string
-          (fn
-            (self self s str)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write" self s))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes-some
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result uint64 fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          flush
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_sync" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-    (impl
-      appendable
-      methods: (
-        (method
-          append-string
-          (fn
-            (self self s str)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write" self s))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          append-bytes
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes" self b))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-    (impl
-      closeable
-      methods: (
-        (method
-          close
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_close" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-  )
-)
-(def
-  read-write-file
-  (handle @read-write)
-  impls: (
-    (impl
-      readable
-      methods: (
-        (method
-          read-string
-          (fn
-            (self self)
-            (result.result str fs-error)
-            (do (wasm "vibra_v1" "fd_read" self))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-bytes
-          (fn
-            (self self)
-            (result.result bytes-lib.bytes fs-error)
-            (do (wasm "vibra_v1" "fd_read_bytes" self))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-bytes-up-to
-          (fn
-            (self self limit uint64)
-            (result.result bytes-lib.bytes fs-error)
-            (do (wasm "vibra_v1" "fd_read_bytes_up_to" self limit))
-            effects: (effects.io-read)
-          )
-        )
-        (method
-          read-line
-          (fn
-            (self self)
-            (result.result str fs-error)
-            (do (wasm "vibra_v1" "fd_read_line" self))
-            effects: (effects.io-read)
-          )
-        )
-      )
-    )
-    (impl
-      writable
-      methods: (
-        (method
-          write-string
-          (fn
-            (self self s str)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write" self s))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          write-bytes-some
-          (fn
-            (self self b bytes-lib.bytes)
-            (result.result uint64 fs-error)
-            (do (wasm "vibra_v1" "fd_write_bytes_some" self b))
-            effects: (effects.io-write)
-          )
-        )
-        (method
-          flush
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_sync" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-    (impl
-      closeable
-      methods: (
-        (method
-          close
-          (fn
-            (self self)
-            (result.result void fs-error)
-            (do (wasm "vibra_v1" "fd_close" self))
-            effects: (effects.io-write)
-          )
-        )
-      )
-    )
-  )
-)
-(defn
-  open-read
-  (input path)
-  (result.result read-file fs-error)
-  (wasm "vibra_v1" "fs_open_read" input)
-  effects: (effects.fs-read)
-)
-(defn
-  open-write
-  (input path)
-  (result.result write-file fs-error)
-  (wasm "vibra_v1" "fs_open_write" input)
-  effects: (effects.fs-write)
-)
-(defn
-  open-append
-  (input path)
-  (result.result append-file fs-error)
-  (wasm "vibra_v1" "fs_open_append" input)
-  effects: (effects.fs-write)
-)
-(defn
-  open-read-write
-  (input path)
-  (result.result read-write-file fs-error)
-  (wasm "vibra_v1" "fs_open_read_write" input)
-  effects: (effects.fs-read effects.fs-write)
-)
-(defn
-  read-to-string
-  (input path)
-  (result.result str fs-error)
-  (wasm "vibra_v1" "fs_read_to_string" input)
-  effects: (effects.fs-read)
-)
-(defn
-  write-string-all
-  (input path s str)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_write_string_all" input s)
-  effects: (effects.fs-write)
-)
-(defn
-  append-string
-  (input path s str)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_append_string" input s)
-  effects: (effects.fs-write)
-)
-(defn
-  exists
-  (input path)
-  bool
-  (wasm "vibra_v1" "fs_exists" input)
-  effects: (effects.fs-metadata)
-)
-(defn
-  create-dir-all
-  (input path)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_create_dir_all" input)
-  effects: (effects.fs-write)
-)
-(defn
-  remove-file
-  (input path)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_remove_file" input)
-  effects: (effects.fs-write)
-)
-(defn
-  remove-dir
-  (input path)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_remove_dir" input)
-  effects: (effects.fs-write)
-)
-(defn
-  read-dir
-  (input path)
-  (result.result (array path) fs-error)
-  (wasm "vibra_v1" "fs_read_dir" input)
-  effects: (effects.fs-read)
-)
-(defn
+(deffect
   metadata
-  (input path)
-  (result.result str fs-error)
-  (wasm "vibra_v1" "fs_metadata" input)
-  effects: (effects.fs-metadata)
-)
-(defn
-  canonicalize
-  (input path)
-  (result.result path fs-error)
-  (wasm "vibra_v1" "fs_canonicalize" input)
-  effects: (effects.fs-metadata)
-)
-(defn
-  read-dir-entries
-  (input path)
-  (result.result (array directory-entry) fs-error)
-  (wasm "vibra_v1" "fs_read_dir_entries" input)
-  effects: (effects.fs-read)
-)
-(defn
-  open-write-options
-  (input path create bool create-new bool truncate bool)
-  (result.result write-file fs-error)
-  (wasm "vibra_v1" "fs_open_write_options" input create create-new truncate)
-  effects: (effects.fs-write)
-)
-(defn
-  rename
-  (input path to path)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_rename" input to)
-  effects: (effects.fs-write)
-)
-(defn
-  copy
-  (input path to path)
-  (result.result void fs-error)
-  (wasm "vibra_v1" "fs_copy" input to)
-  effects: (effects.fs-read effects.fs-write)
+  (defn exists (input path) bool (intrinsic @fs-exists input) effects: ())
+  (defn
+    inspect
+    (input path)
+    (result.result str fs-error)
+    (intrinsic @fs-metadata input)
+    effects: ()
+  )
+  (defn
+    canonicalize
+    (input path)
+    (result.result path fs-error)
+    (intrinsic @fs-canonicalize input)
+    effects: ()
+  )
 )

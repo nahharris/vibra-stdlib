@@ -1,77 +1,77 @@
-(import fs "./fs.vibra")
+(import stream "./stream.vibra")
 (import result "./result.vibra")
-(import effects "./effects.vibra")
-; Native standard-stream endpoint identities. Legacy functions below keep
-; their historical fs handle aliases until their intrinsic wrappers migrate.
+; Standard streams have distinct nominal endpoint identities while sharing the
+; typed stream operations. Only their deffect roots may acquire them.
 (def input (newtype (handle @read)))
 (def output (newtype (handle @write)))
 (def error-output (newtype (handle @write)))
-(defn stdin () fs.read-file (wasm "vibra_v1" "stdin_open") effects: (effects.io-read))
-(defn
+(deffect
+  stdin
+  (defn open () input (intrinsic @stdin-open) effects: ())
+  (defn
+    readln
+    ()
+    (result.result str stream.error)
+    (let resource (stdin.open))
+    (return (stream.read.line resource))
+    effects: (stream.read)
+  )
+)
+(deffect
   stdout
-  ()
-  fs.write-file
-  (wasm "vibra_v1" "stdout_open")
-  effects: (effects.io-write)
+  (defn open () output (intrinsic @stdout-open) effects: ())
+  (defn
+    print
+    (input str)
+    (result.result void stream.error)
+    (let resource (stdout.open))
+    (return (stream.write.string resource input))
+    effects: (stream.write)
+  )
+  (defn
+    println
+    (input str)
+    (result.result void stream.error)
+    (let first (stdout.print input))
+    (let second (stdout.print "\n"))
+    (return second)
+    effects: (stream.write)
+  )
+  (defn
+    flush
+    ()
+    (result.result void stream.error)
+    (let resource (stdout.open))
+    (return (stream.manage.flush resource))
+    effects: (stream.manage)
+  )
 )
-(defn
+(deffect
   stderr
-  ()
-  fs.write-file
-  (wasm "vibra_v1" "stderr_open")
-  effects: (effects.io-write)
-)
-(defn
-  print
-  (input str)
-  (result.result void fs.fs-error)
-  (let out (io.stdout))
-  (let result (fs.writable.write-string out input))
-  (return result)
-  effects: (effects.io-write)
-)
-(defn
-  println
-  (input str)
-  (result.result void fs.fs-error)
-  (let first (io.print input))
-  (let second (io.print "\n"))
-  (return second)
-  effects: (effects.io-write)
-)
-(defn
-  eprint
-  (input str)
-  (result.result void fs.fs-error)
-  (let err (io.stderr))
-  (let result (fs.writable.write-string err input))
-  (return result)
-  effects: (effects.io-write)
-)
-(defn
-  eprintln
-  (input str)
-  (result.result void fs.fs-error)
-  (let first (io.eprint input))
-  (let second (io.eprint "\n"))
-  (return second)
-  effects: (effects.io-write)
-)
-(defn
-  readln
-  ()
-  (result.result str fs.fs-error)
-  (let input (io.stdin))
-  (let result (fs.readable.read-string input))
-  (return result)
-  effects: (effects.io-read)
-)
-(defn
-  flush
-  ()
-  (result.result void fs.fs-error)
-  (let out (io.stdout))
-  (let result (fs.writable.flush out))
-  (return result)
-  effects: (effects.io-write)
+  (defn open () error-output (intrinsic @stderr-open) effects: ())
+  (defn
+    print
+    (input str)
+    (result.result void stream.error)
+    (let resource (stderr.open))
+    (return (stream.write.string resource input))
+    effects: (stream.write)
+  )
+  (defn
+    println
+    (input str)
+    (result.result void stream.error)
+    (let first (stderr.print input))
+    (let second (stderr.print "\n"))
+    (return second)
+    effects: (stream.write)
+  )
+  (defn
+    flush
+    ()
+    (result.result void stream.error)
+    (let resource (stderr.open))
+    (return (stream.manage.flush resource))
+    effects: (stream.manage)
+  )
 )

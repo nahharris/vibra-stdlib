@@ -1,72 +1,62 @@
 (import option "./option.vibra")
 (import result "./result.vibra")
 (def text-error (enum (empty-pattern void) (limit-exceeded void)))
-(defn scalar-len (value str) uint64 (wasm "vibra_v1" "str_scalar_len" value))
-(defn byte-len (value str) uint64 (wasm "vibra_v1" "str_byte_len" value))
-(defn is-empty (value str) bool (wasm "vibra_v1" "str_is_empty" value))
-(defn
-  contains
-  (value str needle str)
-  bool
-  (wasm "vibra_v1" "str_contains" value needle)
-)
+(defn scalar-len (value str) uint64 (intrinsic @str-scalar-len value))
+(defn byte-len (value str) uint64 (intrinsic @str-byte-len value))
+(defn is-empty (value str) bool (intrinsic @str-is-empty value))
+(defn contains (value str needle str) bool (intrinsic @str-contains value needle))
 (defn
   starts-with
   (value str prefix str)
   bool
-  (wasm "vibra_v1" "str_starts_with" value prefix)
+  (intrinsic @str-starts-with value prefix)
 )
 (defn
   ends-with
   (value str suffix str)
   bool
-  (wasm "vibra_v1" "str_ends_with" value suffix)
+  (intrinsic @str-ends-with value suffix)
 )
 (defn
   find
   (value str needle str)
   (option.option uint64)
-  (wasm "vibra_v1" "str_find" value needle)
+  (intrinsic @str-find value needle)
 )
 (defn
   scalar-at
   (value str index uint64)
   (option.option str)
-  (wasm "vibra_v1" "str_scalar_at" value index)
+  (intrinsic @str-scalar-at value index)
 )
 (defn
   split
   (value str separator str)
   (result.result (array str) text-error)
-  (wasm "vibra_v1" "str_split" value separator)
+  (intrinsic @str-split value separator)
 )
-(defn
-  trim
-  (value str)
-  (result.result str text-error)
-  (wasm "vibra_v1" "str_trim" value)
-)
+(defn trim (value str) (result.result str text-error) (intrinsic @str-trim value))
 (defn
   replace
   (value str from str to str)
   (result.result str text-error)
-  (wasm "vibra_v1" "str_replace" value from to)
+  (intrinsic @str-replace value from to)
 )
 (defn
   join
   (values (array str) separator str)
   (result.result str text-error)
-  (wasm "vibra_v1" "str_join" values separator)
+  (intrinsic @str-join values separator)
 )
 (defn
   lowercase
   (value str)
   (result.result str text-error)
-  (wasm "vibra_v1" "str_lowercase" value)
+  (intrinsic @str-lowercase value)
 )
 (defn
   uppercase
   (value str)
   (result.result str text-error)
-  (wasm "vibra_v1" "str_uppercase" value)
+  (intrinsic @str-uppercase value)
 )

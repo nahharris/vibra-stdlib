@@ -14,90 +14,90 @@
   array-len
   (values (array t))
   uint64
-  (wasm "vibra_v1" "array_len" values)
+  (intrinsic @array-len values)
   where: (t any)
 )
 (defn
   array-get
   (values (array t) index uint64)
   (option.option t)
-  (wasm "vibra_v1" "array_get" values index)
+  (intrinsic @array-get values index)
   where: (t any)
 )
 (defn
   array-set
   (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (wasm "vibra_v1" "array_set" values index value)
+  (intrinsic @array-set values index value)
   where: (t any)
 )
 (defn
   array-slice
   (values (array t) start uint64 end uint64)
   (result.result (array t) collection-error)
-  (wasm "vibra_v1" "array_slice" values start end)
+  (intrinsic @array-slice values start end)
   where: (t any)
 )
 (defn
   array-append
   (values (array t) value t)
   (result.result (array t) collection-error)
-  (wasm "vibra_v1" "array_append" values value)
+  (intrinsic @array-append values value)
   where: (t any)
 )
 (defn
   array-insert
   (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (wasm "vibra_v1" "array_insert" values index value)
+  (intrinsic @array-insert values index value)
   where: (t any)
 )
 (defn
   array-remove
   (values (array t) index uint64)
   (result.result (removed-array t) collection-error)
-  (wasm "vibra_v1" "array_remove" values index)
+  (intrinsic @array-remove values index)
   where: (t any)
 )
 (defn
   array-contains
   (values (array t) value t)
   bool
-  (wasm "vibra_v1" "array_contains" values value)
+  (intrinsic @array-contains values value)
   where: (t any)
 )
 (defn
   map-len
   (values (map str v))
   uint64
-  (wasm "vibra_v1" "map_len" values)
+  (intrinsic @map-len values)
   where: (v any)
 )
 (defn
   map-get
   (values (map str v) key str)
   (option.option v)
-  (wasm "vibra_v1" "map_get" values key)
+  (intrinsic @map-get values key)
   where: (v any)
 )
 (defn
   map-insert
   (values (map str v) key str value v)
   (result.result (map str v) collection-error)
-  (wasm "vibra_v1" "map_insert" values key value)
+  (intrinsic @map-insert values key value)
   where: (v any)
 )
 (defn
   map-remove
   (values (map str v) key str)
   (option.option (map str v))
-  (wasm "vibra_v1" "map_remove" values key)
+  (intrinsic @map-remove values key)
   where: (v any)
 )
 (defn
   map-contains-key
   (values (map str v) key str)
   bool
-  (wasm "vibra_v1" "map_contains_key" values key)
+  (intrinsic @map-contains-key values key)
   where: (v any)
 )

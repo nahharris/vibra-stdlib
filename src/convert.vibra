@@ -4,28 +4,28 @@
   parse-int64
   (value str)
   (result.result int64 parse-error)
-  (wasm "vibra_v1" "parse_int64" value)
+  (intrinsic @parse-int64 value)
 )
 (defn
   parse-uint64
   (value str)
   (result.result uint64 parse-error)
-  (wasm "vibra_v1" "parse_uint64" value)
+  (intrinsic @parse-uint64 value)
 )
 (defn
   parse-float64
   (value str)
   (result.result float64 parse-error)
-  (wasm "vibra_v1" "parse_float64" value)
+  (intrinsic @parse-float64 value)
 )
 (defn
   parse-bool
   (value str)
   (result.result bool parse-error)
-  (wasm "vibra_v1" "parse_bool" value)
+  (intrinsic @parse-bool value)
 )
-(defn format-int64 (value int64) str (wasm "vibra_v1" "format_int64" value))
-(defn format-uint64 (value uint64) str (wasm "vibra_v1" "format_uint64" value))
-(defn format-float64 (value float64) str (wasm "vibra_v1" "format_float64" value))
-(defn format-bool (value bool) str (wasm "vibra_v1" "format_bool" value))
-(defn format-atom (value atom) str (wasm "vibra_v1" "format_atom" value))
+(defn format-int64 (value int64) str (intrinsic @format-int64 value))
+(defn format-uint64 (value uint64) str (intrinsic @format-uint64 value))
+(defn format-float64 (value float64) str (intrinsic @format-float64 value))
+(defn format-bool (value bool) str (intrinsic @format-bool value))
+(defn format-atom (value atom) str (intrinsic @format-atom value))
