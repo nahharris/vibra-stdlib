@@ -1,9 +1,9 @@
-(import bytes-lib "./bytes.vibra")
-(import result "./result.vibra")
-(import net "./net.vibra")
-(import time "./time.vibra")
-(import option "./option.vibra")
-(import error-lib "./error.vibra")
+(import bytes-lib "./bytes.vib")
+(import result "./result.vib")
+(import net "./net.vib")
+(import time "./time.vib")
+(import option "./option.vib")
+(import error-lib "./error.vib")
 ; Shared error envelope for stream data and lifecycle operations. Providers keep
 ; their acquisition errors (for example fs-error or net-error) at the boundary.
 (def

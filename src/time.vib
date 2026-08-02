@@ -1,4 +1,4 @@
-(import result "./result.vibra")
+(import result "./result.vib")
 (def duration (newtype uint64))
 (def instant (newtype uint64))
 (def time-error (enum (overflow void) (invalid-order void)))

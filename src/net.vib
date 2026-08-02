@@ -1,8 +1,8 @@
-(import bytes-lib "./bytes.vibra")
-(import result "./result.vibra")
-(import error-lib "./error.vibra")
-(import option "./option.vibra")
-(import time "./time.vibra")
+(import bytes-lib "./bytes.vib")
+(import result "./result.vib")
+(import error-lib "./error.vib")
+(import option "./option.vib")
+(import time "./time.vib")
 (def
   net-error
   (enum

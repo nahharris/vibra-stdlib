@@ -27,28 +27,28 @@ vibra lint --deny-warnings
 
 The end-to-end stdlib behavior suite currently runs from the compiler
 repository with `cargo run -- test`. Changes to this repository must update the
-matching `tests/stdlib-*.vibra` coverage there.
+matching `tests/stdlib-*.vib` coverage there.
 
 ## Source format
 
-All `.vibra` modules and `project.vibra` use Vibra's S-expression syntax.
+All `.vib` modules and `project.vibra` use Vibra's S-expression syntax.
 `manifest.yaml` is not part of the distribution; project metadata lives in
 `project.vibra`.
 
 ## Collections
 
-`src/collections.vibra` provides the canonical v1 array and string-key map
+`src/collections.vib` provides the canonical v1 array and string-key map
 operations. Updates return copied values, lookup misses are optional, invalid
 bounds and allocation limits are typed errors, and map order is deterministic.
 
 ## Text, bytes, and conversion
 
-`src/text.vibra` treats `$str` as valid UTF-8 and uses Unicode-scalar offsets,
+`src/text.vib` treats `$str` as valid UTF-8 and uses Unicode-scalar offsets,
 matching `$for`; byte lengths are named explicitly. Growing transformations
-return typed allocation-limit errors. `src/bytes.vibra` provides safe lookup,
+return typed allocation-limit errors. `src/bytes.vib` provides safe lookup,
 construction, concatenation, search, and non-lossy UTF-8 decoding.
-`src/convert.vibra` provides strict typed primitive parsing and deterministic,
-locale-free formatting. `src/display.vibra` defines separate display/debug
+`src/convert.vib` provides strict typed primitive parsing and deterministic,
+locale-free formatting. `src/display.vib` defines separate display/debug
 contracts without adding implicit interpolation.
 
 ## License

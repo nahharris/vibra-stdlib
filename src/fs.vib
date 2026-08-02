@@ -1,9 +1,9 @@
-(import bytes-lib "./bytes.vibra")
-(import result "./result.vibra")
-(import option "./option.vibra")
-(import error-lib "./error.vibra")
-(import error "./error.vibra")
-(import stream "./stream.vibra")
+(import bytes-lib "./bytes.vib")
+(import result "./result.vib")
+(import option "./option.vib")
+(import error-lib "./error.vib")
+(import error "./error.vib")
+(import stream "./stream.vib")
 (def
   path
   (newtype str)

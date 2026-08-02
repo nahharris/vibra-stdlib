@@ -1,4 +1,4 @@
-(import bytes-lib "./bytes.vibra")
+(import bytes-lib "./bytes.vib")
 (deffect
   generate
   (defn

@@ -1,4 +1,4 @@
-(import option "./option.vibra")
+(import option "./option.vib")
 (def result (enum (err e) (ok t)) where: (t any e any))
 (defn
   from-ok

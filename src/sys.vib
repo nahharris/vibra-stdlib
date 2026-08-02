@@ -1,4 +1,4 @@
-(import result "./result.vibra")
+(import result "./result.vib")
 (deffect
   info
   (defn get () info-record (intrinsic @system-info) effects: ())

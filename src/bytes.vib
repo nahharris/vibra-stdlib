@@ -1,5 +1,5 @@
-(import option "./option.vibra")
-(import result "./result.vibra")
+(import option "./option.vib")
+(import result "./result.vib")
 (def
   bytes-error
   (enum (invalid-byte void) (invalid-utf8 void) (limit-exceeded void))

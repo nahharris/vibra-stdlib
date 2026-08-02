@@ -1,4 +1,4 @@
-(import option "./option.vibra")
+(import option "./option.vib")
 (def
   error-kind
   (enum

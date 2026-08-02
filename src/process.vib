@@ -1,9 +1,9 @@
-(import bytes-lib "./bytes.vibra")
-(import fs "./fs.vibra")
-(import result "./result.vibra")
-(import error-lib "./error.vibra")
-(import error "./error.vibra")
-(import option "./option.vibra")
+(import bytes-lib "./bytes.vib")
+(import fs "./fs.vib")
+(import result "./result.vib")
+(import error-lib "./error.vib")
+(import error "./error.vib")
+(import option "./option.vib")
 (def
   process-error
   (enum

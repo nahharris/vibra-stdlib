@@ -1,5 +1,5 @@
-(import stream "./stream.vibra")
-(import result "./result.vibra")
+(import stream "./stream.vib")
+(import result "./result.vib")
 ; Standard streams have distinct nominal endpoint identities while sharing the
 ; typed stream operations. Only their deffect roots may acquire them.
 (def input (newtype (handle @read)))

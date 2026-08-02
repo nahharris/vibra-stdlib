@@ -1,5 +1,5 @@
-(import option "./option.vibra")
-(import result "./result.vibra")
+(import option "./option.vib")
+(import result "./result.vib")
 (def text-error (enum (empty-pattern void) (limit-exceeded void)))
 (defn scalar-len (value str) uint64 (intrinsic @str-scalar-len value))
 (defn byte-len (value str) uint64 (intrinsic @str-byte-len value))

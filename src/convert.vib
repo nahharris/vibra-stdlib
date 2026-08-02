@@ -1,4 +1,4 @@
-(import result "./result.vibra")
+(import result "./result.vib")
 (def parse-error (enum (invalid void) (overflow void)))
 (defn
   parse-int64
