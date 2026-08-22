@@ -11,32 +11,21 @@
     (unavailable void)
     (unsupported void)
     (io void)
-    (other void)
-  )
-)
+    (other void)))
 (def
   context
-  (record
-    (kind error-kind)
-    (operation str)
-    (message str)
-    (source (option.option str))
-  )
-)
-(defn no-source () (option.option str) (return (option.empty str false)))
-(defn
+  (record (kind error-kind) (operation str) (message str) (source (option.option str))))
+(defn no-source () (option.option str)
+  (return (option.empty str false)))
+(
+  defn
   make-context
   (kind error-kind operation str message str source (option.option str))
   context
-  (return
-    (record (kind kind) (operation operation) (message message) (source source))
-  )
-)
+  (return (record (kind kind) (operation operation) (message message) (source source))))
 (def
   error
   (interface
     (kind (fn-type (self self) error-kind))
     (display (fn-type (self self) str))
-    (context (fn-type (self self) (option.option context)))
-  )
-)
+    (context (fn-type (self self) (option.option context)))))

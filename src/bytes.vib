@@ -1,50 +1,23 @@
 (import option "./option.vib")
 (import result "./result.vib")
-(def
-  bytes-error
-  (enum (invalid-byte void) (invalid-utf8 void) (limit-exceeded void))
-)
+(def bytes-error (enum (invalid-byte void) (invalid-utf8 void) (limit-exceeded void)))
 (def
   bytes
   (newtype (array uint8))
   defs: (
-    (defn len (self self) uint64 (intrinsic @bytes-len self))
-    (defn
-      slice
-      (self self start uint64 end uint64)
-      self
-      (intrinsic @bytes-slice self start end)
-    )
-    (defn from-str (input str) self (intrinsic @bytes-from-str input))
-    (defn
-      decode-utf8
-      (self self)
-      (result.result str bytes-error)
-      (intrinsic @bytes-decode-utf8 self)
-    )
-    (defn
-      get
-      (self self index uint64)
-      (option.option uint8)
-      (intrinsic @bytes-get self index)
-    )
-    (defn
-      concat
-      (self self other self)
-      (result.result self bytes-error)
-      (intrinsic @bytes-concat self other)
-    )
-    (defn
-      find
-      (self self needle self)
-      (option.option uint64)
-      (intrinsic @bytes-find self needle)
-    )
-    (defn
-      from-array
-      (values (array uint8))
-      (result.result self bytes-error)
-      (intrinsic @bytes-from-array values)
-    )
-  )
-)
+    (defn len (self self) uint64
+      (intrinsic @bytes-len self))
+    (defn slice (self self start uint64 end uint64) self
+      (intrinsic @bytes-slice self start end))
+    (defn from-str (input str) self
+      (intrinsic @bytes-from-str input))
+    (defn decode-utf8 (self self) (result.result str bytes-error)
+      (intrinsic @bytes-decode-utf8 self))
+    (defn get (self self index uint64) (option.option uint8)
+      (intrinsic @bytes-get self index))
+    (defn concat (self self other self) (result.result self bytes-error)
+      (intrinsic @bytes-concat self other))
+    (defn find (self self needle self) (option.option uint64)
+      (intrinsic @bytes-find self needle))
+    (defn from-array (values (array uint8)) (result.result self bytes-error)
+      (intrinsic @bytes-from-array values))))

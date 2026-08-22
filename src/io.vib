@@ -7,71 +7,46 @@
 (def error-output (newtype (handle @write)))
 (deffect
   stdin
-  (defn open () input (intrinsic @stdin-open) effects: ())
-  (defn
-    readln
-    ()
-    (result.result str stream.error)
-    (let resource (stdin.open))
-    (return (stream.read.line resource))
+  (defn open () input
+    effects: ()
+    (intrinsic @stdin-open))
+  (defn readln () (result.result str stream.error)
     effects: (stream.read)
-  )
-)
+    (let resource (stdin.open))
+    (return (stream.read.line resource))))
 (deffect
   stdout
-  (defn open () output (intrinsic @stdout-open) effects: ())
-  (defn
-    print
-    (input str)
-    (result.result void stream.error)
-    (let resource (stdout.open))
-    (return (stream.write.string resource input))
+  (defn open () output
+    effects: ()
+    (intrinsic @stdout-open))
+  (defn print (input str) (result.result void stream.error)
     effects: (stream.write)
-  )
-  (defn
-    println
-    (input str)
-    (result.result void stream.error)
+    (let resource (stdout.open))
+    (return (stream.write.string resource input)))
+  (defn println (input str) (result.result void stream.error)
+    effects: (stream.write)
     (let first (stdout.print input))
     (let second (stdout.print "\n"))
-    (return second)
-    effects: (stream.write)
-  )
-  (defn
-    flush
-    ()
-    (result.result void stream.error)
-    (let resource (stdout.open))
-    (return (stream.manage.flush resource))
+    (return second))
+  (defn flush () (result.result void stream.error)
     effects: (stream.manage)
-  )
-)
+    (let resource (stdout.open))
+    (return (stream.manage.flush resource))))
 (deffect
   stderr
-  (defn open () error-output (intrinsic @stderr-open) effects: ())
-  (defn
-    print
-    (input str)
-    (result.result void stream.error)
-    (let resource (stderr.open))
-    (return (stream.write.string resource input))
+  (defn open () error-output
+    effects: ()
+    (intrinsic @stderr-open))
+  (defn print (input str) (result.result void stream.error)
     effects: (stream.write)
-  )
-  (defn
-    println
-    (input str)
-    (result.result void stream.error)
+    (let resource (stderr.open))
+    (return (stream.write.string resource input)))
+  (defn println (input str) (result.result void stream.error)
+    effects: (stream.write)
     (let first (stderr.print input))
     (let second (stderr.print "\n"))
-    (return second)
-    effects: (stream.write)
-  )
-  (defn
-    flush
-    ()
-    (result.result void stream.error)
-    (let resource (stderr.open))
-    (return (stream.manage.flush resource))
+    (return second))
+  (defn flush () (result.result void stream.error)
     effects: (stream.manage)
-  )
-)
+    (let resource (stderr.open))
+    (return (stream.manage.flush resource))))

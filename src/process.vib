@@ -14,8 +14,7 @@
     (resource-exhausted void)
     (unavailable void)
     (unsupported str)
-    (io str)
-  )
+    (io str))
   impls: (
     (impl
       error.error
@@ -25,125 +24,68 @@
           (fn
             (self self)
             error-lib.error-kind
-            (do
-              (match
-                self
-                (process-error.permission-denied)
-                (do (return (error-lib.error-kind.permission-denied)))
-                (process-error.not-found)
-                (do (return (error-lib.error-kind.not-found)))
-                (process-error.invalid-input)
-                (do (return (error-lib.error-kind.invalid-input)))
-                (process-error.resource-closed)
-                (do (return (error-lib.error-kind.resource-closed)))
-                (process-error.resource-exhausted)
-                (do (return (error-lib.error-kind.resource-exhausted)))
-                (process-error.unavailable)
-                (do (return (error-lib.error-kind.unavailable)))
-                (process-error.unsupported _)
-                (do (return (error-lib.error-kind.unsupported)))
-                (process-error.io _)
-                (do (return (error-lib.error-kind.io)))
-              )
-            )
-          )
-        )
+            (match self
+              (process-error.permission-denied)
+                (return (error-lib.error-kind.permission-denied))
+              (process-error.not-found) (return (error-lib.error-kind.not-found))
+              (process-error.invalid-input)
+                (return (error-lib.error-kind.invalid-input))
+              (process-error.resource-closed)
+                (return (error-lib.error-kind.resource-closed))
+              (process-error.resource-exhausted)
+                (return (error-lib.error-kind.resource-exhausted))
+              (process-error.unavailable) (return (error-lib.error-kind.unavailable))
+              (process-error.unsupported _) (return (error-lib.error-kind.unsupported))
+              (process-error.io _) (return (error-lib.error-kind.io)))))
         (method
           display
           (fn
             (self self)
             str
-            (do
-              (match
-                self
-                (process-error.permission-denied)
-                (do (return "process permission denied"))
-                (process-error.not-found)
-                (do (return "executable not found"))
-                (process-error.invalid-input)
-                (do (return "invalid process input"))
-                (process-error.resource-closed)
-                (do (return "child already waited or closed"))
-                (process-error.resource-exhausted)
-                (do (return "process resource limit exceeded"))
-                (process-error.unavailable)
-                (do (return "child pipe unavailable"))
-                (process-error.unsupported (bind message))
-                (do (return message))
-                (process-error.io (bind message))
-                (do (return message))
-              )
-            )
-          )
-        )
+            (match self
+              (process-error.permission-denied) (return "process permission denied")
+              (process-error.not-found) (return "executable not found")
+              (process-error.invalid-input) (return "invalid process input")
+              (process-error.resource-closed) (return "child already waited or closed")
+              (process-error.resource-exhausted)
+                (return "process resource limit exceeded")
+              (process-error.unavailable) (return "child pipe unavailable")
+              (process-error.unsupported (bind message)) (return message)
+              (process-error.io (bind message)) (return message))))
         (method
           context
           (fn
             (self self)
             (option.option error-lib.context)
-            (do
-              (match
-                self
-                (process-error.unsupported (bind message))
-                (do
-                  (return
-                    (option.option.some
-                      (record
-                        (kind (error-lib.error-kind.unsupported))
-                        (operation "process")
-                        (message message)
-                        (source (option.option.some message))
-                      )
-                    )
-                  )
-                )
-                (process-error.io (bind message))
-                (do
-                  (return
-                    (option.option.some
-                      (record
-                        (kind (error-lib.error-kind.io))
-                        (operation "process")
-                        (message message)
-                        (source (option.option.some message))
-                      )
-                    )
-                  )
-                )
-                _
-                (do
-                  (return
-                    (option.option.some
-                      (record
-                        (kind (error-lib.error-kind.other))
-                        (operation "process")
-                        (message "process operation failed")
-                        (source (option.option.some "process operation failed"))
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
-(def
-  stdio-policy
-  (enum (capture void) (inherit void) (null void) (stream void))
-)
+            (match self
+              (process-error.unsupported (bind message))
+                (return
+                  (option.option.some
+                    (record
+                      (kind (error-lib.error-kind.unsupported))
+                      (operation "process")
+                      (message message)
+                      (source (option.option.some message)))))
+              (process-error.io (bind message))
+                (return
+                  (option.option.some
+                    (record
+                      (kind (error-lib.error-kind.io))
+                      (operation "process")
+                      (message message)
+                      (source (option.option.some message)))))
+              _
+                (return
+                  (option.option.some
+                    (record
+                      (kind (error-lib.error-kind.other))
+                      (operation "process")
+                      (message "process operation failed")
+                      (source (option.option.some "process operation failed"))))))))))))
+(def stdio-policy (enum (capture void) (inherit void) (null void) (stream void)))
 (def
   output
-  (record
-    (success bool)
-    (code int64)
-    (stdout bytes-lib.bytes)
-    (stderr bytes-lib.bytes)
-  )
-)
+  (record (success bool) (code int64) (stdout bytes-lib.bytes) (stderr bytes-lib.bytes)))
 ; A child process and each of its pipes have distinct nominal identities.
 (def child (newtype (handle @process)))
 (def child-stdin (newtype (handle @write)))
@@ -156,71 +98,34 @@
     (arguments (array str))
     (environment (map str str))
     (cwd str)
-    (stdio stdio-policy)
-  )
-)
+    (stdio stdio-policy)))
 (deffect
   spawn
-  (defn
-    child
-    (input command)
-    (result.result child process-error)
-    (intrinsic @process-spawn input)
+  (defn child (input command) (result.result child process-error)
     effects: ()
-  )
-  (defn
-    stdin
-    (input child)
-    (result.result child-stdin process-error)
-    (intrinsic @process-child-stdin input)
+    (intrinsic @process-spawn input))
+  (defn stdin (input child) (result.result child-stdin process-error)
     effects: ()
-  )
-  (defn
-    stdout
-    (input child)
-    (result.result child-stdout process-error)
-    (intrinsic @process-child-stdout input)
+    (intrinsic @process-child-stdin input))
+  (defn stdout (input child) (result.result child-stdout process-error)
     effects: ()
-  )
-  (defn
-    stderr
-    (input child)
-    (result.result child-stderr process-error)
-    (intrinsic @process-child-stderr input)
+    (intrinsic @process-child-stdout input))
+  (defn stderr (input child) (result.result child-stderr process-error)
     effects: ()
-  )
-)
+    (intrinsic @process-child-stderr input)))
 (deffect
   wait
-  (defn
-    child
-    (input child)
-    (result.result output process-error)
-    (intrinsic @process-wait input)
+  (defn child (input child) (result.result output process-error)
     effects: ()
-  )
-)
+    (intrinsic @process-wait input)))
 (deffect
   signal
-  (defn
-    kill
-    (input child)
-    (result.result void process-error)
-    (intrinsic @process-kill input)
+  (defn kill (input child) (result.result void process-error)
     effects: ()
-  )
-)
-(defn
-  run
-  (input command)
-  (result.result output process-error)
-  (let spawned (process.spawn.child input))
-  (match
-    spawned
-    (result.result.ok (bind child))
-    (do (return (process.wait.child child)))
-    (result.result.err (bind error))
-    (do (return (result.result.err error)))
-  )
+    (intrinsic @process-kill input)))
+(defn run (input command) (result.result output process-error)
   effects: (process.spawn process.wait)
-)
+  (let spawned (process.spawn.child input))
+  (match spawned
+    (result.result.ok (bind child)) (return (process.wait.child child))
+    (result.result.err (bind error)) (return (result.result.err error))))

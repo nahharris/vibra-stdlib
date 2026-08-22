@@ -1,26 +1,22 @@
 (import result "./result.vib")
 (deffect
   info
-  (defn get () info-record (intrinsic @system-info) effects: ())
-  (defn args () (array str) (intrinsic @system-args) effects: ())
-  (defn
-    current-dir
-    ()
-    (result.result str location-error)
-    (intrinsic @system-current-dir)
+  (defn get () info-record
     effects: ()
-  )
-  (defn
-    executable
-    ()
-    (result.result str location-error)
-    (intrinsic @system-executable)
+    (intrinsic @system-info))
+  (defn args () (array str)
     effects: ()
-  )
-  (defn temp-dir () str (intrinsic @system-temp-dir) effects: ())
-)
+    (intrinsic @system-args))
+  (defn current-dir () (result.result str location-error)
+    effects: ()
+    (intrinsic @system-current-dir))
+  (defn executable () (result.result str location-error)
+    effects: ()
+    (intrinsic @system-executable))
+  (defn temp-dir () str
+    effects: ()
+    (intrinsic @system-temp-dir)))
 (def info-record (record (operating-system str) (architecture str) (family str)))
 (def
   location-error
-  (enum (not-found void) (permission-denied void) (invalid-path void) (io str))
-)
+  (enum (not-found void) (permission-denied void) (invalid-path void) (io str)))

@@ -1,11 +1,6 @@
 (import bytes-lib "./bytes.vib")
 (deffect
   generate
-  (defn
-    bytes
-    (input uint64)
-    bytes-lib.bytes
-    (intrinsic @random-bytes input)
+  (defn bytes (input uint64) bytes-lib.bytes
     effects: ()
-  )
-)
+    (intrinsic @random-bytes input)))

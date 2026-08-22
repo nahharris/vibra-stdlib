@@ -1,26 +1,12 @@
-(defn assert (input bool) void (intrinsic @test-assert input))
-(defn fail (input str) void (intrinsic @test-fail input))
-(defn
-  assert-eq-bool
-  (actual bool expected bool)
-  void
-  (intrinsic @test-assert-eq-bool actual expected)
-)
-(defn
-  assert-eq-int
-  (actual int64 expected int64)
-  void
-  (intrinsic @test-assert-eq-int actual expected)
-)
-(defn
-  assert-eq-float
-  (actual float64 expected float64)
-  void
-  (intrinsic @test-assert-eq-float actual expected)
-)
-(defn
-  assert-eq-str
-  (actual str expected str)
-  void
-  (intrinsic @test-assert-eq-str actual expected)
-)
+(defn assert (input bool) void
+  (intrinsic @test-assert input))
+(defn fail (input str) void
+  (intrinsic @test-fail input))
+(defn assert-eq-bool (actual bool expected bool) void
+  (intrinsic @test-assert-eq-bool actual expected))
+(defn assert-eq-int (actual int64 expected int64) void
+  (intrinsic @test-assert-eq-int actual expected))
+(defn assert-eq-float (actual float64 expected float64) void
+  (intrinsic @test-assert-eq-float actual expected))
+(defn assert-eq-str (actual str expected str) void
+  (intrinsic @test-assert-eq-str actual expected))

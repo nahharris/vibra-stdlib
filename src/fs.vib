@@ -8,29 +8,18 @@
   path
   (newtype str)
   defs: (
-    (defn new (input str) self (intrinsic @path-new input))
-    (defn join (self self segment str) self (intrinsic @path-join self segment))
-    (defn parent (self self) (option.option self) (intrinsic @path-parent self))
-    (defn
-      extension
-      (self self)
-      (option.option str)
-      (intrinsic @path-extension self)
-    )
-    (defn
-      file-name
-      (self self)
-      (option.option str)
-      (intrinsic @path-file-name self)
-    )
-    (defn
-      components
-      (self self)
-      (result.result (array str) fs-error)
-      (intrinsic @path-components self)
-    )
-  )
-)
+    (defn new (input str) self
+      (intrinsic @path-new input))
+    (defn join (self self segment str) self
+      (intrinsic @path-join self segment))
+    (defn parent (self self) (option.option self)
+      (intrinsic @path-parent self))
+    (defn extension (self self) (option.option str)
+      (intrinsic @path-extension self))
+    (defn file-name (self self) (option.option str)
+      (intrinsic @path-file-name self))
+    (defn components (self self) (result.result (array str) fs-error)
+      (intrinsic @path-components self))))
 (def
   fs-error
   (enum
@@ -44,8 +33,7 @@
     (resource-closed void)
     (too-many-open-files void)
     (io str)
-    (limit-exceeded void)
-  )
+    (limit-exceeded void))
   impls: (
     (impl
       error.error
@@ -55,312 +43,167 @@
           (fn
             (self self)
             error-lib.error-kind
-            (do
-              (match
-                self
-                (fs-error.not-found)
-                (do (return (error-lib.error-kind.not-found)))
-                (fs-error.permission-denied)
-                (do (return (error-lib.error-kind.permission-denied)))
-                (fs-error.already-exists)
-                (do (return (error-lib.error-kind.already-exists)))
-                (fs-error.invalid-path)
-                (do (return (error-lib.error-kind.invalid-input)))
-                (fs-error.resource-closed)
-                (do (return (error-lib.error-kind.resource-closed)))
-                (fs-error.too-many-open-files)
-                (do (return (error-lib.error-kind.resource-exhausted)))
-                (fs-error.limit-exceeded)
-                (do (return (error-lib.error-kind.resource-exhausted)))
-                _
-                (do (return (error-lib.error-kind.io)))
-              )
-            )
-          )
-        )
+            (match self
+              (fs-error.not-found) (return (error-lib.error-kind.not-found))
+              (fs-error.permission-denied)
+                (return (error-lib.error-kind.permission-denied))
+              (fs-error.already-exists) (return (error-lib.error-kind.already-exists))
+              (fs-error.invalid-path) (return (error-lib.error-kind.invalid-input))
+              (fs-error.resource-closed) (return (error-lib.error-kind.resource-closed))
+              (fs-error.too-many-open-files)
+                (return (error-lib.error-kind.resource-exhausted))
+              (fs-error.limit-exceeded)
+                (return (error-lib.error-kind.resource-exhausted))
+              _ (return (error-lib.error-kind.io)))))
         (method
           display
           (fn
             (self self)
             str
-            (do
-              (match
-                self
-                (fs-error.io (bind message))
-                (do (return message))
-                _
-                (do (return "filesystem operation failed"))
-              )
-            )
-          )
-        )
+            (match self
+              (fs-error.io (bind message)) (return message)
+              _ (return "filesystem operation failed"))))
         (method
           context
           (fn
             (self self)
             (option.option error-lib.context)
-            (do
-              (return
-                (option.option.some
-                  (error-lib.make-context
-                    (error-lib.error-kind.other)
-                    "filesystem"
-                    "filesystem operation failed"
-                    (error-lib.no-source)
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
+            (return
+              (option.option.some
+                (error-lib.make-context
+                  (error-lib.error-kind.other)
+                  "filesystem"
+                  "filesystem operation failed"
+                  (error-lib.no-source))))))))))
 ; Native nominal endpoint identities. Only validated deffect intrinsics may
 ; mint these host-backed values.
 (def reader (newtype (handle @read)))
 (def writer (newtype (handle @write)))
 (def appender (newtype (handle @write)))
 (def file (newtype (handle @read-write)))
-(defn
-  stream-error
-  (input stream.error)
-  fs-error
-  (match
-    input
-    (stream.error.invalid-handle)
-    (do (return (fs-error.invalid-handle)))
-    (stream.error.resource-closed)
-    (do (return (fs-error.resource-closed)))
-    (stream.error.invalid-length)
-    (do (return (fs-error.limit-exceeded)))
-    (stream.error.io (bind message))
-    (do (return (fs-error.io message)))
-    (stream.error.end-of-stream)
-    (do (return (fs-error.io "end of stream")))
-    (stream.error.would-block)
-    (do (return (fs-error.io "stream operation would block")))
-    (stream.error.timed-out)
-    (do (return (fs-error.io "stream operation timed out")))
-  )
-)
-(defn provider-error (input fs-error) fs-error (return input))
-(defn
-  read-failure
-  (input fs-error)
-  (result.result str fs-error)
-  (return (result.from-err str fs.fs-error input))
-)
-(defn
-  write-failure
-  (input fs-error)
-  (result.result void fs-error)
-  (return (result.from-err void fs.fs-error input))
-)
-(defn
-  error-kind
-  (input fs-error)
-  error-lib.error-kind
-  (return (error.error.kind input))
-)
+(defn stream-error (input stream.error) fs-error
+  (match input
+    (stream.error.invalid-handle) (return (fs-error.invalid-handle))
+    (stream.error.resource-closed) (return (fs-error.resource-closed))
+    (stream.error.invalid-length) (return (fs-error.limit-exceeded))
+    (stream.error.io (bind message)) (return (fs-error.io message))
+    (stream.error.end-of-stream) (return (fs-error.io "end of stream"))
+    (stream.error.would-block) (return (fs-error.io "stream operation would block"))
+    (stream.error.timed-out) (return (fs-error.io "stream operation timed out"))))
+(defn provider-error (input fs-error) fs-error
+  (return input))
+(defn read-failure (input fs-error) (result.result str fs-error)
+  (return (result.from-err str fs.fs-error input)))
+(defn write-failure (input fs-error) (result.result void fs-error)
+  (return (result.from-err void fs.fs-error input)))
+(defn error-kind (input fs-error) error-lib.error-kind
+  (return (error.error.kind input)))
 (deffect
   read
-  (defn
-    open
-    (input path)
-    (result.result reader fs-error)
-    (intrinsic @fs-open-read input)
+  (defn open (input path) (result.result reader fs-error)
     effects: ()
-  )
-  (defn
-    file
-    (input path)
-    (result.result str fs-error)
+    (intrinsic @fs-open-read input))
+  (defn file (input path) (result.result str fs-error)
+    effects: (stream.read stream.manage)
     (let opened (read.open input))
-    (match
-      opened
-      (result.result.ok (bind resource))
-      (do
+    (match opened
+      (result.result.ok (bind resource)) (do
         (let value (stream.read.string resource))
         (let ignored (stream.manage.close resource))
-        (match
-          value
-          (result.result.ok (bind text))
-          (do (return (result.result.ok text)))
+        (match value
+          (result.result.ok (bind text)) (return (result.result.ok text))
           (result.result.err (bind failure))
-          (do (return (fs.read-failure (fs.stream-error failure))))
-        )
-      )
+            (return (fs.read-failure (fs.stream-error failure)))))
       (result.result.err (bind failure))
-      (do (return (fs.read-failure (fs.provider-error failure))))
-    )
-    effects: (stream.read stream.manage)
-  )
-)
+        (return (fs.read-failure (fs.provider-error failure))))))
 (deffect
   write
-  (defn
-    open
-    (input path)
-    (result.result writer fs-error)
-    (intrinsic @fs-open-write input)
+  (defn open (input path) (result.result writer fs-error)
     effects: ()
-  )
-  (defn
+    (intrinsic @fs-open-write input))
+  (
+    defn
     open-options
     (input path create bool create-new bool truncate bool)
     (result.result writer fs-error)
-    (intrinsic @fs-open-write-options input create create-new truncate)
     effects: ()
-  )
-  (defn
-    append
-    (input path)
-    (result.result appender fs-error)
-    (intrinsic @fs-open-append input)
+    (intrinsic @fs-open-write-options input create create-new truncate))
+  (defn append (input path) (result.result appender fs-error)
     effects: ()
-  )
-  (defn
-    open-update
-    (input path)
-    (result.result file fs-error)
-    (intrinsic @fs-open-read-write input)
+    (intrinsic @fs-open-append input))
+  (defn open-update (input path) (result.result file fs-error)
     effects: (fs.read)
-  )
-  (defn
-    file
-    (input path value str)
-    (result.result void fs-error)
+    (intrinsic @fs-open-read-write input))
+  (defn file (input path value str) (result.result void fs-error)
+    effects: (stream.write stream.manage)
     (let opened (write.open input))
-    (match
-      opened
-      (result.result.ok (bind resource))
-      (do
+    (match opened
+      (result.result.ok (bind resource)) (do
         (let written (stream.write.string resource value))
         (let ignored (stream.manage.close resource))
-        (match
-          written
-          (result.result.ok)
-          (do (return (result.result.ok)))
+        (match written
+          (result.result.ok) (return (result.result.ok))
           (result.result.err (bind failure))
-          (do (return (fs.write-failure (fs.stream-error failure))))
-        )
-      )
+            (return (fs.write-failure (fs.stream-error failure)))))
       (result.result.err (bind failure))
-      (do (return (fs.write-failure (fs.provider-error failure))))
-    )
+        (return (fs.write-failure (fs.provider-error failure)))))
+  (defn append-file (input path value str) (result.result void fs-error)
     effects: (stream.write stream.manage)
-  )
-  (defn
-    append-file
-    (input path value str)
-    (result.result void fs-error)
     (let opened (write.append input))
-    (match
-      opened
-      (result.result.ok (bind resource))
-      (do
+    (match opened
+      (result.result.ok (bind resource)) (do
         (let written (stream.write.string resource value))
         (let ignored (stream.manage.close resource))
-        (match
-          written
-          (result.result.ok)
-          (do (return (result.result.ok)))
+        (match written
+          (result.result.ok) (return (result.result.ok))
           (result.result.err (bind failure))
-          (do (return (fs.write-failure (fs.stream-error failure))))
-        )
-      )
+            (return (fs.write-failure (fs.stream-error failure)))))
       (result.result.err (bind failure))
-      (do (return (fs.write-failure (fs.provider-error failure))))
-    )
-    effects: (stream.write stream.manage)
-  )
-  (defn
-    create-dirs
-    (input path)
-    (result.result void fs-error)
-    (intrinsic @fs-create-dir-all input)
+        (return (fs.write-failure (fs.provider-error failure)))))
+  (defn create-dirs (input path) (result.result void fs-error)
     effects: ()
-  )
-  (defn
-    remove-file
-    (input path)
-    (result.result void fs-error)
-    (intrinsic @fs-remove-file input)
+    (intrinsic @fs-create-dir-all input))
+  (defn remove-file (input path) (result.result void fs-error)
     effects: ()
-  )
-  (defn
-    remove-dir
-    (input path)
-    (result.result void fs-error)
-    (intrinsic @fs-remove-dir input)
+    (intrinsic @fs-remove-file input))
+  (defn remove-dir (input path) (result.result void fs-error)
     effects: ()
-  )
-  (defn
-    rename
-    (input path to path)
-    (result.result void fs-error)
-    (intrinsic @fs-rename input to)
+    (intrinsic @fs-remove-dir input))
+  (defn rename (input path to path) (result.result void fs-error)
     effects: ()
-  )
-  (defn
-    copy
-    (input path to path)
-    (result.result void fs-error)
+    (intrinsic @fs-rename input to))
+  (defn copy (input path to path) (result.result void fs-error)
+    effects: (fs.read stream.read stream.write stream.manage)
     (let source (read.open input))
     (let target (write.open to))
-    (match
-      source
+    (match source
       (result.result.err (bind failure))
-      (do (return (fs.write-failure (fs.provider-error failure))))
+        (return (fs.write-failure (fs.provider-error failure)))
       (result.result.ok (bind reader))
-      (match
-        target
-        (result.result.err (bind failure))
-        (do (return (fs.write-failure (fs.provider-error failure))))
-        (result.result.ok (bind writer))
-        (do
-          (let data (stream.read.bytes reader))
-          (match
-            data
-            (result.result.err (bind failure))
-            (do (return (fs.write-failure (fs.stream-error failure))))
-            (result.result.ok (bind bytes))
-            (do
-              (let written (stream.write.bytes writer bytes))
-              (let source-closed (stream.manage.close reader))
-              (let target-closed (stream.manage.close writer))
-              (match
-                written
-                (result.result.ok)
-                (do (return (result.result.ok)))
-                (result.result.err (bind failure))
-                (do (return (fs.write-failure (fs.stream-error failure))))
-              )
-            )
-          )
-        )
-      )
-    )
-    effects: (fs.read stream.read stream.write stream.manage)
-  )
-)
+        (match target
+          (result.result.err (bind failure))
+            (return (fs.write-failure (fs.provider-error failure)))
+          (result.result.ok (bind writer)) (do
+            (let data (stream.read.bytes reader))
+            (match data
+              (result.result.err (bind failure))
+                (return (fs.write-failure (fs.stream-error failure)))
+              (result.result.ok (bind bytes)) (do
+                (let written (stream.write.bytes writer bytes))
+                (let source-closed (stream.manage.close reader))
+                (let target-closed (stream.manage.close writer))
+                (match written
+                  (result.result.ok) (return (result.result.ok))
+                  (result.result.err (bind failure))
+                    (return (fs.write-failure (fs.stream-error failure)))))))))))
 (deffect
   metadata
-  (defn exists (input path) bool (intrinsic @fs-exists input) effects: ())
-  (defn
-    inspect
-    (input path)
-    (result.result str fs-error)
-    (intrinsic @fs-metadata input)
+  (defn exists (input path) bool
     effects: ()
-  )
-  (defn
-    canonicalize
-    (input path)
-    (result.result path fs-error)
-    (intrinsic @fs-canonicalize input)
+    (intrinsic @fs-exists input))
+  (defn inspect (input path) (result.result str fs-error)
     effects: ()
-  )
-)
+    (intrinsic @fs-metadata input))
+  (defn canonicalize (input path) (result.result path fs-error)
+    effects: ()
+    (intrinsic @fs-canonicalize input)))

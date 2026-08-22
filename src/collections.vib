@@ -2,102 +2,70 @@
 (import result "./result.vib")
 (def
   collection-error
-  (enum
-    (out-of-bounds (record (index uint64) (len uint64)))
-    (limit-exceeded void)
-  )
-)
+  (enum (out-of-bounds (record (index uint64) (len uint64))) (limit-exceeded void)))
 (def array (array t) where: (t any))
 (def string-map (map str v) where: (v any))
 (def removed-array (record (values (array t)) (removed t)) where: (t any))
-(defn
-  array-len
-  (values (array t))
-  uint64
-  (intrinsic @array-len values)
+(defn array-len (values (array t)) uint64
   where: (t any)
-)
-(defn
-  array-get
-  (values (array t) index uint64)
-  (option.option t)
-  (intrinsic @array-get values index)
+  (intrinsic @array-len values))
+(defn array-get (values (array t) index uint64) (option.option t)
   where: (t any)
-)
-(defn
+  (intrinsic @array-get values index))
+(
+  defn
   array-set
   (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (intrinsic @array-set values index value)
   where: (t any)
-)
-(defn
+  (intrinsic @array-set values index value))
+(
+  defn
   array-slice
   (values (array t) start uint64 end uint64)
   (result.result (array t) collection-error)
-  (intrinsic @array-slice values start end)
   where: (t any)
-)
-(defn
+  (intrinsic @array-slice values start end))
+(
+  defn
   array-append
   (values (array t) value t)
   (result.result (array t) collection-error)
-  (intrinsic @array-append values value)
   where: (t any)
-)
-(defn
+  (intrinsic @array-append values value))
+(
+  defn
   array-insert
   (values (array t) index uint64 value t)
   (result.result (array t) collection-error)
-  (intrinsic @array-insert values index value)
   where: (t any)
-)
-(defn
+  (intrinsic @array-insert values index value))
+(
+  defn
   array-remove
   (values (array t) index uint64)
   (result.result (removed-array t) collection-error)
-  (intrinsic @array-remove values index)
   where: (t any)
-)
-(defn
-  array-contains
-  (values (array t) value t)
-  bool
-  (intrinsic @array-contains values value)
+  (intrinsic @array-remove values index))
+(defn array-contains (values (array t) value t) bool
   where: (t any)
-)
-(defn
-  map-len
-  (values (map str v))
-  uint64
-  (intrinsic @map-len values)
+  (intrinsic @array-contains values value))
+(defn map-len (values (map str v)) uint64
   where: (v any)
-)
-(defn
-  map-get
-  (values (map str v) key str)
-  (option.option v)
-  (intrinsic @map-get values key)
+  (intrinsic @map-len values))
+(defn map-get (values (map str v) key str) (option.option v)
   where: (v any)
-)
-(defn
+  (intrinsic @map-get values key))
+(
+  defn
   map-insert
   (values (map str v) key str value v)
   (result.result (map str v) collection-error)
-  (intrinsic @map-insert values key value)
   where: (v any)
-)
-(defn
-  map-remove
-  (values (map str v) key str)
-  (option.option (map str v))
-  (intrinsic @map-remove values key)
+  (intrinsic @map-insert values key value))
+(defn map-remove (values (map str v) key str) (option.option (map str v))
   where: (v any)
-)
-(defn
-  map-contains-key
-  (values (map str v) key str)
-  bool
-  (intrinsic @map-contains-key values key)
+  (intrinsic @map-remove values key))
+(defn map-contains-key (values (map str v) key str) bool
   where: (v any)
-)
+  (intrinsic @map-contains-key values key))

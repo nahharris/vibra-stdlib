@@ -2,30 +2,26 @@
 (def duration (newtype uint64))
 (def instant (newtype uint64))
 (def time-error (enum (overflow void) (invalid-order void)))
-(defn
-  milliseconds
-  (value uint64)
-  duration
-  (intrinsic @clock-duration-from-millis value)
-)
-(defn
-  duration-add
-  (left duration right duration)
-  (result.result duration time-error)
-  (intrinsic @clock-duration-add left right)
-)
-(defn
+(defn milliseconds (value uint64) duration
+  (intrinsic @clock-duration-from-millis value))
+(defn duration-add (left duration right duration) (result.result duration time-error)
+  (intrinsic @clock-duration-add left right))
+(
+  defn
   duration-between
   (earlier instant later instant)
   (result.result duration time-error)
-  (intrinsic @clock-duration-between earlier later)
-)
+  (intrinsic @clock-duration-between earlier later))
 (deffect
   now
-  (defn unix-millis () uint64 (intrinsic @clock-now-unix-millis) effects: ())
-  (defn monotonic-millis () instant (intrinsic @clock-monotonic-millis) effects: ())
-)
+  (defn unix-millis () uint64
+    effects: ()
+    (intrinsic @clock-now-unix-millis))
+  (defn monotonic-millis () instant
+    effects: ()
+    (intrinsic @clock-monotonic-millis)))
 (deffect
   sleep
-  (defn for (value duration) void (intrinsic @clock-sleep-millis value) effects: ())
-)
+  (defn for (value duration) void
+    effects: ()
+    (intrinsic @clock-sleep-millis value)))

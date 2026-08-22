@@ -23,8 +23,7 @@
     (resource-limit str)
     (invalid-length str)
     (too-large str)
-    (io str)
-  )
+    (io str))
   impls: (
     (impl
       error-lib.error
@@ -34,52 +33,30 @@
           (fn
             (self self)
             error-lib.error-kind
-            (do
-              (match
-                self
-                (net-error.permission-denied)
-                (do (return (error-lib.error-kind.permission-denied)))
-                (net-error.invalid-address _)
-                (do (return (error-lib.error-kind.invalid-input)))
-                (net-error.invalid-input _)
-                (do (return (error-lib.error-kind.invalid-input)))
-                (net-error.resource-closed)
-                (do (return (error-lib.error-kind.resource-closed)))
-                (net-error.resource-limit _)
-                (do (return (error-lib.error-kind.resource-exhausted)))
-                _
-                (do (return (error-lib.error-kind.io)))
-              )
-            )
-          )
-        )
-        (method
-          display
-          (fn (self self) str (do (return "network operation failed")))
-        )
+            (match self
+              (net-error.permission-denied)
+                (return (error-lib.error-kind.permission-denied))
+              (net-error.invalid-address _)
+                (return (error-lib.error-kind.invalid-input))
+              (net-error.invalid-input _) (return (error-lib.error-kind.invalid-input))
+              (net-error.resource-closed)
+                (return (error-lib.error-kind.resource-closed))
+              (net-error.resource-limit _)
+                (return (error-lib.error-kind.resource-exhausted))
+              _ (return (error-lib.error-kind.io)))))
+        (method display (fn (self self) str (return "network operation failed")))
         (method
           context
           (fn
             (self self)
             (option.option error-lib.context)
-            (do
-              (return
-                (option.option.some
-                  (record
-                    (kind (error-lib.error-kind.io))
-                    (operation "network")
-                    (message "network operation failed")
-                    (source (option.option.some "network operation failed"))
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
+            (return
+              (option.option.some
+                (record
+                  (kind (error-lib.error-kind.io))
+                  (operation "network")
+                  (message "network operation failed")
+                  (source (option.option.some "network operation failed")))))))))))
 (def address (newtype str))
 ; Provider-specific endpoint identities. These are intentionally distinct
 ; nominal types even though their trusted stream operations widen to the
@@ -89,71 +66,41 @@
 (def listener (newtype (handle @read)))
 (def udp-socket (newtype (handle @read-write)))
 (def datagram (record (data bytes-lib.bytes) (from address)))
-(defn
-  parse-address
-  (input str)
-  (result.result address net-error)
-  (intrinsic @net-address-parse input)
-)
+(defn parse-address (input str) (result.result address net-error)
+  (intrinsic @net-address-parse input))
 (deffect
   connect
-  (defn
-    resolve
-    (input str)
-    (result.result (array address) net-error)
-    (intrinsic @net-resolve input)
+  (defn resolve (input str) (result.result (array address) net-error)
     effects: ()
-  )
-  (defn
-    tcp
-    (input address)
-    (result.result tcp-stream net-error)
-    (intrinsic @net-connect input)
+    (intrinsic @net-resolve input))
+  (defn tcp (input address) (result.result tcp-stream net-error)
     effects: ()
-  )
-  (defn
-    udp
-    (socket udp-socket target address)
-    (result.result void net-error)
-    (intrinsic @net-udp-connect socket target)
+    (intrinsic @net-connect input))
+  (defn udp (socket udp-socket target address) (result.result void net-error)
     effects: ()
-  )
-)
+    (intrinsic @net-udp-connect socket target)))
 (deffect
   bind
-  (defn
-    tcp
-    (input address)
-    (result.result listener net-error)
-    (intrinsic @net-listen input)
+  (defn tcp (input address) (result.result listener net-error)
     effects: ()
-  )
-  (defn
-    accept
-    (listener listener)
-    (result.result tcp-stream net-error)
-    (intrinsic @net-accept listener)
+    (intrinsic @net-listen input))
+  (defn accept (listener listener) (result.result tcp-stream net-error)
     effects: ()
-  )
-  (defn
-    udp
-    (input address)
-    (result.result udp-socket net-error)
-    (intrinsic @net-udp-bind input)
+    (intrinsic @net-accept listener))
+  (defn udp (input address) (result.result udp-socket net-error)
     effects: ()
-  )
-  (defn
+    (intrinsic @net-udp-bind input))
+  (
+    defn
     send-to
     (socket udp-socket data bytes-lib.bytes target address)
     (result.result uint64 net-error)
-    (intrinsic @net-udp-send-to socket data target)
     effects: (stream.write)
-  )
-  (defn
+    (intrinsic @net-udp-send-to socket data target))
+  (
+    defn
     receive-from
     (socket udp-socket limit uint64)
     (result.result datagram net-error)
-    (intrinsic @net-udp-recv-from socket limit)
     effects: (stream.read)
-  )
-)
+    (intrinsic @net-udp-recv-from socket limit)))

@@ -1,4 +1,1 @@
-(project
-  (package "std" "0.1.0")
-  (target std kind: @lib root: "src" entry: "lib.vib")
-)
+(project (package "std" "0.1.0") (target std kind: @lib root: "src" entry: "lib.vib"))

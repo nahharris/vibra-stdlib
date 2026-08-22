@@ -1,62 +1,31 @@
 (import option "./option.vib")
 (import result "./result.vib")
 (def text-error (enum (empty-pattern void) (limit-exceeded void)))
-(defn scalar-len (value str) uint64 (intrinsic @str-scalar-len value))
-(defn byte-len (value str) uint64 (intrinsic @str-byte-len value))
-(defn is-empty (value str) bool (intrinsic @str-is-empty value))
-(defn contains (value str needle str) bool (intrinsic @str-contains value needle))
-(defn
-  starts-with
-  (value str prefix str)
-  bool
-  (intrinsic @str-starts-with value prefix)
-)
-(defn
-  ends-with
-  (value str suffix str)
-  bool
-  (intrinsic @str-ends-with value suffix)
-)
-(defn
-  find
-  (value str needle str)
-  (option.option uint64)
-  (intrinsic @str-find value needle)
-)
-(defn
-  scalar-at
-  (value str index uint64)
-  (option.option str)
-  (intrinsic @str-scalar-at value index)
-)
-(defn
-  split
-  (value str separator str)
-  (result.result (array str) text-error)
-  (intrinsic @str-split value separator)
-)
-(defn trim (value str) (result.result str text-error) (intrinsic @str-trim value))
-(defn
-  replace
-  (value str from str to str)
-  (result.result str text-error)
-  (intrinsic @str-replace value from to)
-)
-(defn
-  join
-  (values (array str) separator str)
-  (result.result str text-error)
-  (intrinsic @str-join values separator)
-)
-(defn
-  lowercase
-  (value str)
-  (result.result str text-error)
-  (intrinsic @str-lowercase value)
-)
-(defn
-  uppercase
-  (value str)
-  (result.result str text-error)
-  (intrinsic @str-uppercase value)
-)
+(defn scalar-len (value str) uint64
+  (intrinsic @str-scalar-len value))
+(defn byte-len (value str) uint64
+  (intrinsic @str-byte-len value))
+(defn is-empty (value str) bool
+  (intrinsic @str-is-empty value))
+(defn contains (value str needle str) bool
+  (intrinsic @str-contains value needle))
+(defn starts-with (value str prefix str) bool
+  (intrinsic @str-starts-with value prefix))
+(defn ends-with (value str suffix str) bool
+  (intrinsic @str-ends-with value suffix))
+(defn find (value str needle str) (option.option uint64)
+  (intrinsic @str-find value needle))
+(defn scalar-at (value str index uint64) (option.option str)
+  (intrinsic @str-scalar-at value index))
+(defn split (value str separator str) (result.result (array str) text-error)
+  (intrinsic @str-split value separator))
+(defn trim (value str) (result.result str text-error)
+  (intrinsic @str-trim value))
+(defn replace (value str from str to str) (result.result str text-error)
+  (intrinsic @str-replace value from to))
+(defn join (values (array str) separator str) (result.result str text-error)
+  (intrinsic @str-join values separator))
+(defn lowercase (value str) (result.result str text-error)
+  (intrinsic @str-lowercase value))
+(defn uppercase (value str) (result.result str text-error)
+  (intrinsic @str-uppercase value))
